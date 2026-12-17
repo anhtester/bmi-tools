@@ -54,9 +54,48 @@
 
   // ---------- Reading inputs ----------
   function readNumber(input) {
-    var v = parseFloat(String(input.value).replace(',', '.'));
-    return isFinite(v) ? v : NaN;
+    return BMI.parseNumber(input.value);
   }
+
+  // Keep only digits and a single decimal separator (comma or dot) while typing.
+  function sanitizeNumeric(input, allowDecimal) {
+    input.addEventListener('input', function () {
+      var v = input.value;
+      var clean = v.replace(allowDecimal ? /[^\d.,]/g : /\D/g, '');
+      if (allowDecimal) {
+        var i = clean.search(/[.,]/);
+        if (i >= 0) clean = clean.slice(0, i + 1) + clean.slice(i + 1).replace(/[.,]/g, '');
+      }
+      if (clean === v) return;
+      var pos = Math.max(0, (input.selectionStart || 0) - (v.length - clean.length));
+      input.value = clean;
+      try { input.setSelectionRange(pos, pos); } catch (e) { /* not focused */ }
+    });
+  }
+
+  // ArrowUp / ArrowDown step the value (Shift = x10), like a number field.
+  function addStepper(input, step, min, max) {
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      var cur = readNumber(input);
+      if (!isFinite(cur)) cur = parseFloat(input.placeholder.replace(/[^\d.]/g, '')) || min;
+      if (input === el.height && cur < 3) cur = BMI.round1(cur * 100); // metres -> cm
+      var delta = step * (e.shiftKey ? 10 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
+      var next = Math.min(max, Math.max(min, BMI.round1(cur + delta)));
+      var text = String(next);
+      if (input.value.indexOf(',') >= 0) text = text.replace('.', ',');
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  sanitizeNumeric(el.age, false);
+  sanitizeNumeric(el.height, true);
+  sanitizeNumeric(el.weight, true);
+  addStepper(el.age, 1, 1, 120);
+  addStepper(el.height, 1, 50, 250);
+  addStepper(el.weight, 0.5, 2, 300);
 
   function readHeightCm() {
     var h = readNumber(el.height);

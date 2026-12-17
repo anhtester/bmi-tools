@@ -1,7 +1,8 @@
 name: Deploy GitHub Pages
 
-# Every push to main: stamp the commit id into the CSS/JS URLs (cache busting),
-# then publish the site to GitHub Pages.
+# Every push to main: run the tests, stamp the commit id into the CSS/JS URLs
+# (cache busting), then publish the site to GitHub Pages.
+# If a test fails nothing is deployed and the live site stays as it was.
 on:
   push:
     branches: [main]
@@ -17,7 +18,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Unit tests (BMI, classification, export)
+        run: node --test "tests/*.test.js"
+      - name: Validate generated Excel file
+        run: python3 tests/check_xlsx.py tests/.out/sample.xlsx
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

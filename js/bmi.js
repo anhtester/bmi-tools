@@ -52,6 +52,16 @@
     return Math.round(n * 10) / 10;
   }
 
+  /**
+   * Parse a number typed by a person: accepts "65,5" and "65.5" (and "65," while typing).
+   * Returns NaN for anything else, e.g. "65abc", "6.5.5", "".
+   */
+  function parseNumber(value) {
+    var s = String(value === null || value === undefined ? '' : value).trim().replace(',', '.');
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+
   /** BMI = weight (kg) / height (m)^2, rounded to 1 decimal. */
   function calcBMI(heightCm, weightKg) {
     var h = heightCm / 100;
@@ -98,6 +108,7 @@
 
   var api = {
     STANDARDS: STANDARDS,
+    parseNumber: parseNumber,
     calcBMI: calcBMI,
     classify: classify,
     healthyRange: healthyRange,
