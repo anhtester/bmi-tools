@@ -248,3 +248,13 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color:
   .card { padding: 16px; }
   .brand small { display: none; }
 }
+
+/* ---------- Click to copy ---------- */
+.copyable { cursor: copy; border-radius: 6px; transition: background .15s; }
+.copyable:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.bmi-value.copyable:hover, .bmi-cat.copyable:hover { text-decoration: underline dotted; text-underline-offset: 6px; background: none; }
+.copied { animation: copied .6s ease; }
+@keyframes copied {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}

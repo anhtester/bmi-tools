@@ -94,6 +94,54 @@
     renderTable();
   }
 
+  // ---------- Click to copy ----------
+  // Elements with data-copy copy that text to the clipboard when clicked.
+  function setCopy(node, text) {
+    if (text === null || text === undefined || text === '') {
+      node.removeAttribute('data-copy');
+      node.removeAttribute('title');
+      node.classList.remove('copyable');
+      return;
+    }
+    node.setAttribute('data-copy', text);
+    node.title = 'Bấm để copy';
+    node.classList.add('copyable');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    // Fallback for http:// or older browsers
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var node = e.target.closest ? e.target.closest('[data-copy]') : null;
+    if (!node) return;
+    var text = node.getAttribute('data-copy');
+    copyText(text).then(function () {
+      node.classList.remove('copied');
+      void node.offsetWidth; // restart the flash animation
+      node.classList.add('copied');
+      toast('Đã copy: ' + text);
+    }, function () {
+      toast('Không copy được, hãy bôi đen và nhấn Ctrl+C.');
+    });
+  });
+
   // ---------- Rendering ----------
   function renderResult() {
     var cur = state.current;
@@ -108,6 +156,8 @@
       el.diff.textContent = '--';
       el.advice.textContent = 'BMI được tính tự động ngay khi bạn nhập số liệu.';
       el.gaugeMarker.hidden = true;
+      setCopy(el.bmiValue, null);
+      setCopy(el.bmiCat, null);
       return;
     }
 
@@ -115,6 +165,8 @@
     el.result.style.setProperty('--cat', ev.level.color);
     el.bmiValue.textContent = ev.bmi.toFixed(1).replace('.', ',');
     el.bmiCat.textContent = ev.level.label;
+    setCopy(el.bmiValue, el.bmiValue.textContent);
+    setCopy(el.bmiCat, ev.level.label);
     el.ideal.textContent = fmt(ev.range.min) + ' – ' + fmt(ev.range.max) + ' kg';
     if (ev.diffKg > 0) el.diff.textContent = 'Tăng ' + fmt(ev.diffKg) + ' kg';
     else if (ev.diffKg < 0) el.diff.textContent = 'Giảm ' + fmt(-ev.diffKg) + ' kg';
@@ -161,12 +213,14 @@
       if (i === active) tr.className = 'active';
       var td1 = document.createElement('td');
       td1.textContent = lv.range;
+      setCopy(td1, lv.range);
       var td2 = document.createElement('td');
       var dot = document.createElement('i');
       dot.className = 'dot';
       dot.style.background = lv.color;
       td2.appendChild(dot);
       td2.appendChild(document.createTextNode(lv.label));
+      setCopy(td2, lv.label);
       tr.appendChild(td1);
       tr.appendChild(td2);
       el.clsBody.appendChild(tr);
@@ -186,9 +240,11 @@
           tag.className = 'tag';
           tag.style.setProperty('--c', r.color || '#64748b');
           tag.textContent = r.category;
+          setCopy(tag, r.category);
           td.appendChild(tag);
         } else {
           td.textContent = c;
+          if (ci === 7) setCopy(td, c);
         }
         tr.appendChild(td);
       });
