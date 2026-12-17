@@ -56,3 +56,7 @@ js/xlsx.js        Bộ ghi file .xlsx tự viết, không phụ thuộc thư vi�
 js/app.js         Xử lý giao diện
 assets/logo.svg   Logo
 ```
+
+## Khi cập nhật
+
+GitHub Pages cho trình duyệt cache mỗi file 10 phút. Sau khi sửa CSS/JS, đổi số `?v=...` ở các thẻ `<link>` / `<script>` trong `index.html` để người dùng không bị dính file cũ.
