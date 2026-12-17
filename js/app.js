@@ -90,9 +90,51 @@
 
     state.current = ok ? { height: h, weight: w, ev: BMI.evaluate(h, w, state.standard) } : null;
     el.save.disabled = !state.current;
+    syncAllClear();
     renderResult();
     renderTable();
   }
+
+  // ---------- Quick clear (×) buttons ----------
+  var clearables = [];
+
+  function addClearButton(input) {
+    var host = input.parentElement;
+    if (!host.classList.contains('num-unit')) {
+      host = document.createElement('span');
+      host.className = 'input-wrap';
+      input.parentNode.insertBefore(host, input);
+      host.appendChild(input);
+    }
+    host.classList.add('has-clear');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'clear-btn';
+    btn.tabIndex = -1; // keep Tab moving straight between inputs
+    btn.title = 'Xóa';
+    btn.setAttribute('aria-label', 'Xóa nội dung ô này');
+    btn.textContent = '×';
+    btn.hidden = true;
+    host.appendChild(btn);
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus in the input
+    btn.addEventListener('click', function () {
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+    input.addEventListener('input', function () { syncClear(input, btn); });
+    clearables.push([input, btn]);
+  }
+
+  function syncClear(input, btn) {
+    btn.hidden = input.value === '' && !(input.validity && input.validity.badInput);
+  }
+
+  function syncAllClear() {
+    clearables.forEach(function (p) { syncClear(p[0], p[1]); });
+  }
+
+  [el.name, el.age, el.height, el.weight].forEach(addClearButton);
 
   // ---------- Click to copy ----------
   // Elements with data-copy copy that text to the clipboard when clicked.
