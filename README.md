@@ -61,33 +61,6 @@ tests/            Test tự động (chạy trước mỗi lần deploy)
 tools/            Nguồn HTML của các ảnh PNG + script tạo lại ảnh
 ```
 
-## Test
-
-```bash
-node --test "tests/*.test.js"
-python tests/check_xlsx.py tests/.out/sample.xlsx
-```
-
-Kiểm tra: đọc số có dấu phẩy, công thức BMI, mọi ngưỡng phân loại của 2 chuẩn, cân nặng lý tưởng, file TXT, và file Excel (zip, CRC, XML hợp lệ, đúng sheet và dữ liệu tiếng Việt).
-
-## Ảnh xem trước khi chia sẻ link
-
-Khi dán link vào Zalo, Facebook, Messenger... sẽ hiện ảnh `assets/og-image.jpg`. Sửa giao diện ảnh trong `tools/og-image.html`, rồi tạo lại ảnh (cần Edge hoặc Chrome, Python + Pillow):
-
-```bash
-bash tools/make-images.sh
-```
-
-## Khi cập nhật
-
-Chỉ cần push lên nhánh `main`. Workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) sẽ tự:
-
-1. Chạy test. Nếu có test lỗi thì dừng, bản online giữ nguyên như cũ.
-2. Gắn mã commit vào đường dẫn CSS/JS (`css/style.css?v=dev` thành `css/style.css?v=<mã commit>`), để trình duyệt luôn tải file mới thay vì dùng bản cũ trong cache.
-3. Deploy lên GitHub Pages.
-
-Trong mã nguồn cứ để `?v=dev`, không cần sửa tay.
-
 ## Giấy phép
 
 [MIT](LICENSE): tự do dùng, sửa, chia sẻ, kể cả cho mục đích thương mại, miễn giữ lại thông tin bản quyền.
