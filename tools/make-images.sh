@@ -34,4 +34,11 @@ shot() { # shot <source.html> <out.png> <width> <height>
 }
 
 shot tools/og-image.html assets/og-image.png 1200 630
+# Link previews: JPG is ~5x smaller than PNG (WhatsApp skips images over ~300 KB)
+python -c "
+from PIL import Image
+Image.open('assets/og-image.png').convert('RGB').save('assets/og-image.jpg', 'JPEG', quality=88, optimize=True, progressive=True)
+" || { echo "needs Python + Pillow (pip install pillow) to write the JPG"; exit 1; }
+rm -f assets/og-image.png
+echo "wrote assets/og-image.jpg"
 shot tools/apple-touch-icon.html assets/apple-touch-icon.png 180 180

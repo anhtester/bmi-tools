@@ -56,7 +56,7 @@ js/bmi.js         Tính BMI và phân loại (hàm thuần)
 js/export.js      Tạo dữ liệu xuất Excel / TXT
 js/xlsx.js        Bộ ghi file .xlsx tự viết, không phụ thuộc thư viện
 js/app.js         Xử lý giao diện
-assets/           Logo, ảnh xem trước khi chia sẻ link (og-image.png), icon iPhone
+assets/           Logo, ảnh xem trước khi chia sẻ link (og-image.jpg), icon iPhone
 tests/            Test tự động (chạy trước mỗi lần deploy)
 tools/            Nguồn HTML của các ảnh PNG + script tạo lại ảnh
 ```
@@ -72,7 +72,7 @@ Kiểm tra: đọc số có dấu phẩy, công thức BMI, mọi ngưỡng phâ
 
 ## Ảnh xem trước khi chia sẻ link
 
-Khi dán link vào Zalo, Facebook, Messenger... sẽ hiện ảnh `assets/og-image.png`. Sửa giao diện ảnh trong `tools/og-image.html`, rồi tạo lại ảnh (cần Edge hoặc Chrome):
+Khi dán link vào Zalo, Facebook, Messenger... sẽ hiện ảnh `assets/og-image.jpg`. Sửa giao diện ảnh trong `tools/og-image.html`, rồi tạo lại ảnh (cần Edge hoặc Chrome, Python + Pillow):
 
 ```bash
 bash tools/make-images.sh

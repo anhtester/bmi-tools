@@ -43,11 +43,16 @@ jobs:
           cp -r index.html css js assets .nojekyll _site/
           # css/style.css?v=anything  ->  css/style.css?v=<commit>
           sed -i -E "s#((href|src)=\"(css|js)/[^\"?]+\.(css|js))(\?v=[^\"]*)?\"#\1?v=${VERSION}\"#g" _site/index.html
+          # Link-preview image too: Zalo/Facebook re-download it when its URL changes
+          sed -i -E "s#(assets/og-image\.jpg)\?v=[^\"]*\"#\1?v=${VERSION}\"#g" _site/index.html
           echo "Version: ${VERSION}"
           grep -n -E '(css|js)/[^"]+\.(css|js)' _site/index.html
           # Fail if any CSS/JS link was left without the new version
           if grep -E '(href|src)="(css|js)/' _site/index.html | grep -v "?v=${VERSION}\""; then
             echo "::error::Some CSS/JS links are not versioned"; exit 1
+          fi
+          if grep -F "og-image.jpg?v=" _site/index.html | grep -v -F "og-image.jpg?v=${VERSION}\""; then
+            echo "::error::Preview image link is not versioned"; exit 1
           fi
 
       - uses: actions/configure-pages@v6
