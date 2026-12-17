@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMI Tools – Tính chỉ số BMI online</title>
+  <meta name="description" content="Tính chỉ số BMI tự động từ chiều cao và cân nặng, phân loại theo chuẩn WHO và châu Á (IDI & WPRO), xuất kết quả ra Excel hoặc TXT.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <img src="assets/logo.svg" alt="" width="44" height="44">
+        <span>
+          <strong>BMI Tools</strong>
+          <small>Tính &amp; phân loại chỉ số khối cơ thể</small>
+        </span>
+      </a>
+      <div class="std-switch" role="radiogroup" aria-label="Chuẩn phân loại">
+        <button type="button" role="radio" data-std="who" aria-checked="true">WHO</button>
+        <button type="button" role="radio" data-std="asia" aria-checked="false">Châu Á</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <!-- Input -->
+      <form class="card" id="bmiForm" autocomplete="off" novalidate>
+        <h2>Thông tin của bạn</h2>
+
+        <div class="field">
+          <span class="label">Giới tính</span>
+          <div class="seg" role="radiogroup" aria-label="Giới tính">
+            <button type="button" role="radio" data-gender="Nam" aria-checked="true">♂ Nam</button>
+            <button type="button" role="radio" data-gender="Nữ" aria-checked="false">♀ Nữ</button>
+          </div>
+        </div>
+
+        <div class="row2">
+          <label class="field">
+            <span class="label">Họ tên <em>(không bắt buộc)</em></span>
+            <input type="text" id="name" maxlength="60" placeholder="VD: Nguyễn Văn A">
+          </label>
+          <label class="field">
+            <span class="label">Tuổi <em>(không bắt buộc)</em></span>
+            <input type="number" id="age" min="1" max="120" step="1" inputmode="numeric" placeholder="VD: 30">
+          </label>
+        </div>
+
+        <div class="field">
+          <label class="label" for="height">Chiều cao</label>
+          <div class="num-unit">
+            <input type="number" id="height" min="50" max="250" step="0.1" inputmode="decimal" placeholder="170">
+            <span>cm</span>
+          </div>
+          <input type="range" id="heightRange" min="100" max="220" step="1" value="165" aria-label="Thanh trượt chiều cao">
+        </div>
+
+        <div class="field">
+          <label class="label" for="weight">Cân nặng</label>
+          <div class="num-unit">
+            <input type="number" id="weight" min="2" max="300" step="0.1" inputmode="decimal" placeholder="60">
+            <span>kg</span>
+          </div>
+          <input type="range" id="weightRange" min="20" max="200" step="0.5" value="60" aria-label="Thanh trượt cân nặng">
+        </div>
+
+        <p class="hint" id="inputHint" aria-live="polite"></p>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="saveBtn" disabled>＋ Lưu vào danh sách</button>
+          <button type="button" class="btn ghost" id="resetBtn">Đặt lại</button>
+        </div>
+      </form>
+
+      <!-- Result -->
+      <section class="card result" id="result" aria-live="polite">
+        <h2>Kết quả BMI</h2>
+        <div class="result-main">
+          <div class="bmi-value" id="bmiValue">--</div>
+          <div class="bmi-cat" id="bmiCat">Nhập chiều cao và cân nặng</div>
+        </div>
+        <div class="gauge" id="gauge" aria-hidden="true">
+          <div class="gauge-bar" id="gaugeBar"></div>
+          <div class="gauge-marker" id="gaugeMarker" hidden></div>
+          <div class="gauge-scale" id="gaugeScale"></div>
+        </div>
+        <dl class="facts">
+          <div><dt>Cân nặng lý tưởng</dt><dd id="idealRange">--</dd></div>
+          <div><dt>Cần điều chỉnh</dt><dd id="diffKg">--</dd></div>
+        </dl>
+        <p class="advice" id="advice">BMI được tính tự động ngay khi bạn nhập số liệu.</p>
+        <p class="warn" id="ageWarn" hidden>Bạn dưới 20 tuổi: bảng phân loại này dành cho người trưởng thành. Với trẻ em và thanh thiếu niên, BMI cần đánh giá theo biểu đồ tăng trưởng theo tuổi và giới.</p>
+      </section>
+    </section>
+
+    <!-- Classification table -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Bảng phân loại BMI <span class="muted" id="stdName"></span></h2>
+      </div>
+      <table class="cls-table" id="clsTable">
+        <thead><tr><th>Chỉ số BMI</th><th>Phân loại</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted small">Công thức: <b>BMI = Cân nặng (kg) / [Chiều cao (m)]²</b>. Áp dụng cho người trưởng thành từ 20 tuổi, cả nam và nữ.</p>
+    </section>
+
+    <!-- History & export -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Danh sách kết quả <span class="badge" id="count">0</span></h2>
+        <div class="export">
+          <button type="button" class="btn excel" id="exportXlsx">⬇ Xuất Excel</button>
+          <button type="button" class="btn txt" id="exportTxt">⬇ Xuất TXT</button>
+          <button type="button" class="btn ghost danger" id="clearBtn">Xóa hết</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Thời gian</th><th>Họ tên</th><th>Giới tính</th><th>Tuổi</th>
+              <th>Cao (cm)</th><th>Nặng (kg)</th><th>BMI</th><th>Phân loại</th><th>Chuẩn</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+        <p class="empty" id="emptyMsg">Chưa có kết quả nào. Bấm <b>Lưu vào danh sách</b> để lưu; nếu danh sách trống, nút Xuất sẽ xuất kết quả đang hiển thị.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>BMI chỉ là công cụ sàng lọc, không thay thế chẩn đoán của bác sĩ. Dữ liệu chỉ lưu trên trình duyệt của bạn.</p>
+    <p>© <span id="year"></span> BMI Tools · <a href="https://github.com/anhtester/bmi-tools" target="_blank" rel="noopener">Mã nguồn trên GitHub</a></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/bmi.js"></script>
+  <script src="js/xlsx.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

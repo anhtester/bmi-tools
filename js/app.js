@@ -1,0 +1,334 @@
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'bmi-tools.records';
+  var STD_KEY = 'bmi-tools.standard';
+  var GAUGE_MIN = 10;
+  var GAUGE_MAX = 45;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    form: $('bmiForm'), name: $('name'), age: $('age'),
+    height: $('height'), heightRange: $('heightRange'),
+    weight: $('weight'), weightRange: $('weightRange'),
+    hint: $('inputHint'), save: $('saveBtn'), reset: $('resetBtn'),
+    result: $('result'), bmiValue: $('bmiValue'), bmiCat: $('bmiCat'),
+    gaugeBar: $('gaugeBar'), gaugeMarker: $('gaugeMarker'), gaugeScale: $('gaugeScale'),
+    ideal: $('idealRange'), diff: $('diffKg'), advice: $('advice'), ageWarn: $('ageWarn'),
+    clsBody: document.querySelector('#clsTable tbody'), stdName: $('stdName'),
+    histBody: $('histBody'), empty: $('emptyMsg'), count: $('count'),
+    exportXlsx: $('exportXlsx'), exportTxt: $('exportTxt'), clear: $('clearBtn'),
+    toast: $('toast')
+  };
+
+  var state = {
+    gender: 'Nam',
+    standard: localStorage.getItem(STD_KEY) === 'asia' ? 'asia' : 'who',
+    current: null, // { height, weight, ev }
+    records: loadRecords()
+  };
+
+  function loadRecords() {
+    try {
+      var r = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+      return Array.isArray(r) ? r : [];
+    } catch (e) { return []; }
+  }
+
+  function saveRecords() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.records)); } catch (e) { /* private mode */ }
+  }
+
+  function fmt(n) { return String(n).replace('.', ','); }
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () { el.toast.hidden = true; }, 2200);
+  }
+
+  function setRadio(group, attr, value) {
+    group.forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute(attr) === value)); });
+  }
+
+  // ---------- Reading inputs ----------
+  function readNumber(input) {
+    var v = parseFloat(String(input.value).replace(',', '.'));
+    return isFinite(v) ? v : NaN;
+  }
+
+  function readHeightCm() {
+    var h = readNumber(el.height);
+    // Allow typing metres (e.g. 1.7) and convert to cm.
+    if (h >= 0.5 && h <= 2.5) return { cm: BMI.round1(h * 100), fromMetres: true };
+    return { cm: h, fromMetres: false };
+  }
+
+  // ---------- Calculation ----------
+  function update() {
+    var hr = readHeightCm();
+    var h = hr.cm;
+    var w = readNumber(el.weight);
+    var hint = '';
+
+    if (isFinite(h) && h >= el.heightRange.min && h <= el.heightRange.max) el.heightRange.value = h;
+    if (isFinite(w) && w >= el.weightRange.min && w <= el.weightRange.max) el.weightRange.value = w;
+
+    var hasH = el.height.value !== '';
+    var hasW = el.weight.value !== '';
+    var ok = isFinite(h) && isFinite(w) && h >= 50 && h <= 250 && w >= 2 && w <= 300;
+
+    if (hasH && !(isFinite(h) && h >= 50 && h <= 250)) hint = 'Chiều cao hợp lệ từ 50 đến 250 cm.';
+    else if (hasW && !(isFinite(w) && w >= 2 && w <= 300)) hint = 'Cân nặng hợp lệ từ 2 đến 300 kg.';
+    else if (hr.fromMetres && ok) hint = 'Đã hiểu chiều cao là ' + fmt(h) + ' cm.';
+
+    el.hint.textContent = hint;
+    el.hint.classList.toggle('error', hint !== '' && !(hr.fromMetres && ok));
+    el.height.classList.toggle('invalid', hasH && !(isFinite(h) && h >= 50 && h <= 250));
+    el.weight.classList.toggle('invalid', hasW && !(isFinite(w) && w >= 2 && w <= 300));
+
+    state.current = ok ? { height: h, weight: w, ev: BMI.evaluate(h, w, state.standard) } : null;
+    el.save.disabled = !state.current;
+    renderResult();
+    renderTable();
+  }
+
+  // ---------- Rendering ----------
+  function renderResult() {
+    var cur = state.current;
+    var age = parseInt(el.age.value, 10);
+    el.ageWarn.hidden = !(age > 0 && age < 20);
+
+    if (!cur) {
+      el.result.style.removeProperty('--cat');
+      el.bmiValue.textContent = '--';
+      el.bmiCat.textContent = 'Nhập chiều cao và cân nặng';
+      el.ideal.textContent = '--';
+      el.diff.textContent = '--';
+      el.advice.textContent = 'BMI được tính tự động ngay khi bạn nhập số liệu.';
+      el.gaugeMarker.hidden = true;
+      return;
+    }
+
+    var ev = cur.ev;
+    el.result.style.setProperty('--cat', ev.level.color);
+    el.bmiValue.textContent = ev.bmi.toFixed(1).replace('.', ',');
+    el.bmiCat.textContent = ev.level.label;
+    el.ideal.textContent = fmt(ev.range.min) + ' – ' + fmt(ev.range.max) + ' kg';
+    if (ev.diffKg > 0) el.diff.textContent = 'Tăng ' + fmt(ev.diffKg) + ' kg';
+    else if (ev.diffKg < 0) el.diff.textContent = 'Giảm ' + fmt(-ev.diffKg) + ' kg';
+    else el.diff.textContent = 'Không cần, đang ổn';
+    el.advice.textContent = ev.level.advice;
+
+    var pos = (Math.min(Math.max(ev.bmi, GAUGE_MIN), GAUGE_MAX) - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100;
+    el.gaugeMarker.style.left = pos + '%';
+    el.gaugeMarker.textContent = ev.bmi.toFixed(1).replace('.', ',');
+    el.gaugeMarker.hidden = false;
+  }
+
+  function renderGauge() {
+    var std = BMI.STANDARDS[state.standard];
+    el.gaugeBar.innerHTML = '';
+    el.gaugeScale.innerHTML = '';
+    var start = GAUGE_MIN;
+    std.levels.forEach(function (lv, i) {
+      var end = Math.min(lv.max, GAUGE_MAX);
+      if (end <= start) return;
+      var seg = document.createElement('span');
+      seg.style.width = ((end - start) / (GAUGE_MAX - GAUGE_MIN) * 100) + '%';
+      seg.style.background = lv.color;
+      seg.title = lv.label + ' (' + lv.range + ')';
+      el.gaugeBar.appendChild(seg);
+      // Thinness bands (16, 17) are too narrow to label without overlap.
+      if (i < std.levels.length - 1 && end >= 18.5) {
+        var tick = document.createElement('span');
+        tick.style.left = ((end - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100) + '%';
+        tick.textContent = fmt(end);
+        el.gaugeScale.appendChild(tick);
+      }
+      start = end;
+    });
+  }
+
+  function renderTable() {
+    var std = BMI.STANDARDS[state.standard];
+    var active = state.current ? state.current.ev.level.index : -1;
+    el.stdName.textContent = '– ' + std.name;
+    el.clsBody.innerHTML = '';
+    std.levels.forEach(function (lv, i) {
+      var tr = document.createElement('tr');
+      if (i === active) tr.className = 'active';
+      var td1 = document.createElement('td');
+      td1.textContent = lv.range;
+      var td2 = document.createElement('td');
+      var dot = document.createElement('i');
+      dot.className = 'dot';
+      dot.style.background = lv.color;
+      td2.appendChild(dot);
+      td2.appendChild(document.createTextNode(lv.label));
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      el.clsBody.appendChild(tr);
+    });
+  }
+
+  function renderHistory() {
+    el.histBody.innerHTML = '';
+    state.records.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      var cells = [i + 1, BMIExport.formatTime(r.time), r.name || '–', r.gender || '–', r.age || '–',
+        fmt(r.height), fmt(r.weight), r.bmi.toFixed(1).replace('.', ','), null, r.standardShort || r.standardName];
+      cells.forEach(function (c, ci) {
+        var td = document.createElement('td');
+        if (ci === 8) {
+          var tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.style.setProperty('--c', r.color || '#64748b');
+          tag.textContent = r.category;
+          td.appendChild(tag);
+        } else {
+          td.textContent = c;
+        }
+        tr.appendChild(td);
+      });
+      var tdDel = document.createElement('td');
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'icon-btn';
+      del.title = 'Xóa dòng này';
+      del.setAttribute('aria-label', 'Xóa dòng ' + (i + 1));
+      del.textContent = '✕';
+      del.addEventListener('click', function () {
+        state.records.splice(i, 1);
+        saveRecords();
+        renderHistory();
+      });
+      tdDel.appendChild(del);
+      tr.appendChild(tdDel);
+      el.histBody.appendChild(tr);
+    });
+    el.count.textContent = state.records.length;
+    el.empty.hidden = state.records.length > 0;
+  }
+
+  // ---------- Records & export ----------
+  function makeRecord() {
+    var cur = state.current;
+    if (!cur) return null;
+    var ev = cur.ev;
+    return {
+      time: Date.now(),
+      name: el.name.value.trim(),
+      gender: state.gender,
+      age: el.age.value ? parseInt(el.age.value, 10) : '',
+      height: cur.height,
+      weight: cur.weight,
+      bmi: ev.bmi,
+      category: ev.level.label,
+      color: ev.level.color,
+      advice: ev.level.advice,
+      standard: ev.standard.id,
+      standardName: ev.standard.name,
+      standardShort: ev.standard.shortName,
+      rangeMin: ev.range.min,
+      rangeMax: ev.range.max
+    };
+  }
+
+  function recordsForExport() {
+    if (state.records.length) return state.records;
+    var r = makeRecord();
+    return r ? [r] : [];
+  }
+
+  function download(data, filename, mime) {
+    var blob = new Blob([data], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function doExport(kind) {
+    var recs = recordsForExport();
+    if (!recs.length) {
+      toast('Chưa có dữ liệu để xuất. Hãy nhập chiều cao và cân nặng.');
+      return;
+    }
+    var name = 'bmi-ket-qua-' + BMIExport.fileStamp();
+    if (kind === 'xlsx') {
+      download(XLSX.build(BMIExport.buildSheets(recs)), name + '.xlsx', XLSX.MIME);
+    } else {
+      download('﻿' + BMIExport.buildTxt(recs), name + '.txt', 'text/plain;charset=utf-8');
+    }
+    toast('Đã xuất ' + recs.length + ' kết quả ra file ' + (kind === 'xlsx' ? 'Excel' : 'TXT') + '.');
+  }
+
+  // ---------- Events ----------
+  var genderBtns = Array.prototype.slice.call(document.querySelectorAll('[data-gender]'));
+  genderBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.gender = b.getAttribute('data-gender');
+      setRadio(genderBtns, 'data-gender', state.gender);
+    });
+  });
+
+  var stdBtns = Array.prototype.slice.call(document.querySelectorAll('[data-std]'));
+  stdBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.standard = b.getAttribute('data-std');
+      try { localStorage.setItem(STD_KEY, state.standard); } catch (e) { /* ignore */ }
+      setRadio(stdBtns, 'data-std', state.standard);
+      renderGauge();
+      update();
+    });
+  });
+
+  el.height.addEventListener('input', update);
+  el.weight.addEventListener('input', update);
+  el.age.addEventListener('input', renderResult);
+  el.heightRange.addEventListener('input', function () { el.height.value = el.heightRange.value; update(); });
+  el.weightRange.addEventListener('input', function () { el.weight.value = el.weightRange.value; update(); });
+
+  el.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = makeRecord();
+    if (!r) return;
+    state.records.push(r);
+    saveRecords();
+    renderHistory();
+    toast('Đã lưu: BMI ' + fmt(r.bmi.toFixed(1)) + ' – ' + r.category);
+  });
+
+  el.reset.addEventListener('click', function () {
+    el.form.reset();
+    el.heightRange.value = 165;
+    el.weightRange.value = 60;
+    state.gender = 'Nam';
+    setRadio(genderBtns, 'data-gender', state.gender);
+    update();
+    el.height.focus();
+  });
+
+  el.exportXlsx.addEventListener('click', function () { doExport('xlsx'); });
+  el.exportTxt.addEventListener('click', function () { doExport('txt'); });
+  el.clear.addEventListener('click', function () {
+    if (!state.records.length) return;
+    if (!confirm('Xóa toàn bộ ' + state.records.length + ' kết quả đã lưu?')) return;
+    state.records = [];
+    saveRecords();
+    renderHistory();
+  });
+
+  // ---------- Init ----------
+  $('year').textContent = new Date().getFullYear();
+  setRadio(stdBtns, 'data-std', state.standard);
+  renderGauge();
+  renderHistory();
+  update();
+})();
