@@ -6,6 +6,15 @@
   <title>BMI Tools – Tính chỉ số BMI online</title>
   <meta name="description" content="Tính chỉ số BMI tự động từ chiều cao và cân nặng, phân loại theo chuẩn WHO và châu Á (IDI & WPRO), xuất kết quả ra Excel hoặc TXT.">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('bmi-tools.theme'); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,9 +30,15 @@
           <small>Tính &amp; phân loại chỉ số khối cơ thể</small>
         </span>
       </a>
-      <div class="std-switch" role="radiogroup" aria-label="Chuẩn phân loại">
-        <button type="button" role="radio" data-std="who" aria-checked="true">WHO</button>
-        <button type="button" role="radio" data-std="asia" aria-checked="false">Châu Á</button>
+      <div class="top-tools">
+        <div class="std-switch" role="radiogroup" aria-label="Chuẩn phân loại">
+          <button type="button" role="radio" data-std="who" aria-checked="true">WHO</button>
+          <button type="button" role="radio" data-std="asia" aria-checked="false">Châu Á</button>
+        </div>
+        <button type="button" class="theme-btn" id="themeBtn" aria-label="Chuyển chế độ tối" title="Chế độ tối">
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -44,11 +59,11 @@
 
         <div class="row2">
           <label class="field">
-            <span class="label">Họ tên <em>(không bắt buộc)</em></span>
+            <span class="label">Họ tên <em>(tùy chọn)</em></span>
             <input type="text" id="name" maxlength="60" placeholder="VD: Nguyễn Văn A">
           </label>
           <label class="field">
-            <span class="label">Tuổi <em>(không bắt buộc)</em></span>
+            <span class="label">Tuổi <em>(tùy chọn)</em></span>
             <input type="number" id="age" min="1" max="120" step="1" inputmode="numeric" placeholder="VD: 30">
           </label>
         </div>
@@ -98,18 +113,17 @@
         <p class="advice" id="advice">BMI được tính tự động ngay khi bạn nhập số liệu.</p>
         <p class="warn" id="ageWarn" hidden>Bạn dưới 20 tuổi: bảng phân loại này dành cho người trưởng thành. Với trẻ em và thanh thiếu niên, BMI cần đánh giá theo biểu đồ tăng trưởng theo tuổi và giới.</p>
       </section>
-    </section>
 
-    <!-- Classification table -->
-    <section class="card">
-      <div class="card-head">
-        <h2>Bảng phân loại BMI <span class="muted" id="stdName"></span></h2>
-      </div>
-      <table class="cls-table" id="clsTable">
-        <thead><tr><th>Chỉ số BMI</th><th>Phân loại</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <p class="muted small">Công thức: <b>BMI = Cân nặng (kg) / [Chiều cao (m)]²</b>. Áp dụng cho người trưởng thành từ 20 tuổi, cả nam và nữ.</p>
+      <!-- Classification table (own column on the right) -->
+      <aside class="card cls-card" aria-labelledby="clsTitle">
+        <h2 id="clsTitle">Bảng phân loại BMI</h2>
+        <p class="muted std-name" id="stdName"></p>
+        <table class="cls-table" id="clsTable">
+          <thead><tr><th>Chỉ số BMI</th><th>Phân loại</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted small">Công thức: <b>BMI = Cân nặng (kg) / [Chiều cao (m)]²</b>. Áp dụng cho người trưởng thành từ 20 tuổi, cả nam và nữ.</p>
+      </aside>
     </section>
 
     <!-- History & export -->

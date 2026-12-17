@@ -154,7 +154,7 @@
   function renderTable() {
     var std = BMI.STANDARDS[state.standard];
     var active = state.current ? state.current.ev.level.index : -1;
-    el.stdName.textContent = '– ' + std.name;
+    el.stdName.textContent = 'Chuẩn ' + std.name;
     el.clsBody.innerHTML = '';
     std.levels.forEach(function (lv, i) {
       var tr = document.createElement('tr');
@@ -325,7 +325,35 @@
     renderHistory();
   });
 
+  // ---------- Theme ----------
+  var THEME_KEY = 'bmi-tools.theme';
+  var themeBtn = $('themeBtn');
+  var darkQuery = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var dark = t === 'dark';
+    themeBtn.setAttribute('aria-label', dark ? 'Chuyển chế độ sáng' : 'Chuyển chế độ tối');
+    themeBtn.title = dark ? 'Chế độ sáng' : 'Chế độ tối';
+  }
+
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    applyTheme(next);
+  });
+
+  // Follow the system setting until the user picks a theme themselves.
+  if (darkQuery && darkQuery.addEventListener) {
+    darkQuery.addEventListener('change', function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (err) { /* ignore */ }
+      if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+    });
+  }
+
   // ---------- Init ----------
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
   $('year').textContent = new Date().getFullYear();
   setRadio(stdBtns, 'data-std', state.standard);
   renderGauge();
