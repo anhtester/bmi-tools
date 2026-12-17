@@ -20,7 +20,8 @@
   --tip-ink: #ffffff;
   --btn-dark: #334155;
   --tint-base: #ffffff; /* what category colours are mixed into */
-  --tint-ink: 0%;       /* how much the category colour is lightened for text */
+  --tint-target: #000;  /* category text is mixed toward this for contrast */
+  --tint-ink: 22%;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(15, 31, 29, .04), 0 8px 24px rgba(15, 31, 29, .06);
 }
@@ -47,6 +48,7 @@
   --tip-ink: #0b1312;
   --btn-dark: #475569;
   --tint-base: #121d1b;
+  --tint-target: #fff;
   --tint-ink: 35%;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
 }
@@ -99,9 +101,12 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr);
   gap: 18px;
-  align-items: start;
+  grid-template-areas: "form result cls";
   margin-bottom: 18px;
 }
+.grid > #bmiForm { grid-area: form; }
+.grid > #result { grid-area: result; }
+.grid > .cls-card { grid-area: cls; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   box-shadow: var(--shadow); padding: 18px; margin-bottom: 18px;
@@ -137,6 +142,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; height: 18px; accent-color: 
 
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .seg button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font: inherit; font-weight: 600; font-size: .9rem; height: 36px; padding: 0 10px; border-radius: 9px; cursor: pointer;
   border: 1.5px solid var(--line); background: var(--input-bg); color: var(--ink);
 }
@@ -147,6 +153,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; height: 18px; accent-color: 
 
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
   font: inherit; font-weight: 600; font-size: .9rem; height: 38px; padding: 0 14px; border-radius: 9px;
   border: 1.5px solid transparent; cursor: pointer; transition: filter .15s, background .15s;
 }
@@ -161,7 +168,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; height: 18px; accent-color: 
 button:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
 
 /* ---------- Result ---------- */
-.result { --cat: #94a3b8; --cat-ink: color-mix(in srgb, var(--cat), #fff var(--tint-ink)); }
+.result { --cat: #94a3b8; --cat-ink: color-mix(in srgb, var(--cat), var(--tint-target) var(--tint-ink)); }
 .result-main {
   display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
   padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--cat) 12%, var(--tint-base));
@@ -212,7 +219,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color:
 .hist-table td:nth-child(8) { font-weight: 700; }
 .tag {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .78rem;
-  color: color-mix(in srgb, var(--c), #fff var(--tint-ink)); background: color-mix(in srgb, var(--c) 14%, var(--tint-base));
+  color: color-mix(in srgb, var(--c), var(--tint-target) var(--tint-ink)); background: color-mix(in srgb, var(--c) 14%, var(--tint-base));
 }
 .icon-btn { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; }
 .icon-btn:hover { color: var(--danger); background: var(--danger-soft); }
@@ -236,11 +243,31 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color:
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .cls-card { grid-column: 1 / -1; }
+  /* form on the left (stays in view), result + classification stacked on the right */
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "form result" "form cls";
+    align-items: start;
+  }
+  .grid > #bmiForm { position: sticky; top: 16px; }
 }
 @media (max-width: 760px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "result" "cls"; }
+  .grid > #bmiForm { position: static; }
+}
+@media (max-width: 560px) {
+  /* export buttons share one row */
+  .export { width: 100%; }
+  .export .btn { flex: 1; padding: 0 8px; font-size: .85rem; }
+  /* history rows become cards so BMI and category stay visible without side scrolling */
+  .hist-table thead { display: none; }
+  .hist-table, .hist-table tbody, .hist-table tr, .hist-table td { display: block; white-space: normal; }
+  .hist-table tr { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; background: var(--soft-bg); }
+  .hist-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 3px 0; }
+  .hist-table td::before { content: attr(data-label); color: var(--muted); font-size: .8rem; font-weight: 500; }
+  .hist-table td:first-child { font-weight: 700; padding-right: 32px; }
+  .hist-table td:last-child { position: absolute; top: 6px; right: 6px; padding: 0; }
+  .hist-table td:last-child::before { content: none; }
 }
 @media (max-width: 480px) {
   .row2 { grid-template-columns: 1fr; }
@@ -268,8 +295,8 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color:
   display: grid; place-items: center; width: 22px; height: 22px; padding: 0;
   border: 0; border-radius: 50%; cursor: pointer;
   background: color-mix(in srgb, var(--muted) 20%, transparent); color: var(--ink);
-  font: 600 16px/1 system-ui, sans-serif;
 }
+.clear-btn svg { display: block; }
 .clear-btn:hover { background: var(--danger-soft); color: var(--danger); }
 .clear-btn[hidden] { display: none; }
 .num-unit .clear-btn { right: 40px; }
@@ -312,3 +339,9 @@ html, .table-wrap { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) 
   border: 2px solid transparent; background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: padding-box; }
+
+/* ---------- Icons ---------- */
+.ic { flex: none; display: block; }
+.seg .ic { width: 15px; height: 15px; }
+.icon-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; }
+.icon-btn svg { display: block; }

@@ -113,7 +113,9 @@
     btn.tabIndex = -1; // keep Tab moving straight between inputs
     btn.title = 'Xóa';
     btn.setAttribute('aria-label', 'Xóa nội dung ô này');
-    btn.textContent = '×';
+    // SVG instead of the "×" character: font glyphs sit off-centre in the circle
+    btn.innerHTML = '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">' +
+      '<path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
     btn.hidden = true;
     host.appendChild(btn);
     btn.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus in the input
@@ -146,7 +148,6 @@
       return;
     }
     node.setAttribute('data-copy', text);
-    node.title = 'Bấm để copy';
     node.classList.add('copyable');
   }
 
@@ -269,6 +270,8 @@
     });
   }
 
+  var HIST_LABELS = ['STT', 'Thời gian', 'Họ tên', 'Giới tính', 'Tuổi', 'Cao (cm)', 'Nặng (kg)', 'BMI', 'Phân loại', 'Chuẩn'];
+
   function renderHistory() {
     el.histBody.innerHTML = '';
     state.records.forEach(function (r, i) {
@@ -277,6 +280,7 @@
         fmt(r.height), fmt(r.weight), r.bmi.toFixed(1).replace('.', ','), null, r.standardShort || r.standardName];
       cells.forEach(function (c, ci) {
         var td = document.createElement('td');
+        td.setAttribute('data-label', HIST_LABELS[ci]); // used by the mobile card layout
         if (ci === 8) {
           var tag = document.createElement('span');
           tag.className = 'tag';
@@ -296,7 +300,8 @@
       del.className = 'icon-btn';
       del.title = 'Xóa dòng này';
       del.setAttribute('aria-label', 'Xóa dòng ' + (i + 1));
-      del.textContent = '✕';
+      del.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">' +
+        '<path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
       del.addEventListener('click', function () {
         state.records.splice(i, 1);
         saveRecords();
