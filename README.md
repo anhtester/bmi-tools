@@ -59,4 +59,9 @@ assets/logo.svg   Logo
 
 ## Khi cập nhật
 
-GitHub Pages cho trình duyệt cache mỗi file 10 phút. Sau khi sửa CSS/JS, đổi số `?v=...` ở các thẻ `<link>` / `<script>` trong `index.html` để người dùng không bị dính file cũ.
+Chỉ cần push lên nhánh `main`. Workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) sẽ tự:
+
+1. Gắn mã commit vào đường dẫn CSS/JS (`css/style.css?v=dev` thành `css/style.css?v=<mã commit>`), để trình duyệt luôn tải file mới thay vì dùng bản cũ trong cache.
+2. Deploy lên GitHub Pages.
+
+Trong mã nguồn cứ để `?v=dev`, không cần sửa tay.
