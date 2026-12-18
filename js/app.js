@@ -332,7 +332,7 @@
     var values = { height: cur && cur.height, weight: cur && cur.weight, chest: cur && cur.chest };
 
     el.phys.style.setProperty('--cat', p ? p.color : '#94a3b8');
-    el.physClass.textContent = p ? 'Loại ' + p.roman + ' · ' + p.label : '--';
+    el.physClass.textContent = p ? 'Loại ' + p.roman : '--';
     setCopy(el.physClass, p ? 'Loại ' + p.roman : null);
 
     el.physParts.innerHTML = '';
@@ -378,7 +378,6 @@
       dot.style.background = c.color;
       td.appendChild(dot);
       td.appendChild(document.createTextNode(c.roman));
-      td.title = c.label;
       setCopy(td, 'Loại ' + c.roman);
       tr.appendChild(td);
       P.metrics.forEach(function (m) {

@@ -110,11 +110,11 @@
   // Five classes from height, weight and chest circumference, separate tables for men and women.
   var PHYSICAL = {
     classes: [
-      { roman: 'I', label: 'Rất khỏe', color: '#16a34a' },
-      { roman: 'II', label: 'Khỏe', color: '#65a30d' },
-      { roman: 'III', label: 'Trung bình', color: '#f59e0b' },
-      { roman: 'IV', label: 'Yếu', color: '#f97316' },
-      { roman: 'V', label: 'Rất yếu', color: '#dc2626' }
+      { roman: 'I', color: '#16a34a' },
+      { roman: 'II', color: '#65a30d' },
+      { roman: 'III', color: '#f59e0b' },
+      { roman: 'IV', color: '#f97316' },
+      { roman: 'V', color: '#dc2626' }
     ],
     metrics: [
       { key: 'height', name: 'Chiều cao', unit: 'cm' },
@@ -161,10 +161,10 @@
       PHYSICAL.classes[index]);
   }
 
-  /** "Loại II – Khỏe", plus a note when the chest measurement is missing. */
+  /** "Loại II", plus a note when the chest measurement is missing. */
   function physicalText(p) {
     if (!p) return '';
-    return 'Loại ' + p.roman + ' – ' + p.label + (p.complete ? '' : ' (chưa đo vòng ngực)');
+    return 'Loại ' + p.roman + (p.complete ? '' : ' (chưa đo vòng ngực)');
   }
 
   var api = {

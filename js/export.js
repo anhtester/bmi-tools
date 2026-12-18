@@ -71,7 +71,7 @@
     });
     table.push(head);
     P.classes.forEach(function (c, i) {
-      var row = [{ v: 'Loại ' + c.roman + ' – ' + c.label, s: 'bold' }];
+      var row = [{ v: 'Loại ' + c.roman, s: 'bold' }];
       ['Nam', 'Nữ'].forEach(function (g) {
         P.metrics.forEach(function (m) { row.push(BMI.physicalRange(P.limits[g][m.key], i)); });
       });

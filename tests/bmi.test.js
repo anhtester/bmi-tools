@@ -114,12 +114,12 @@ test('overall physical class is the lowest of the measurements', () => {
   assert.equal(p.complete, true);
   assert.equal(BMI.evaluatePhysical('Nam', 170, 60, 75).roman, 'IV');
   assert.equal(BMI.evaluatePhysical('Nữ', 156, 46, 77).roman, 'I');
-  assert.equal(BMI.physicalText(BMI.evaluatePhysical('Nữ', 156, 46, 77)), 'Loại I – Rất khỏe');
+  assert.equal(BMI.physicalText(BMI.evaluatePhysical('Nữ', 156, 46, 77)), 'Loại I');
   // Without chest: height and weight only, flagged as incomplete
   const q = BMI.evaluatePhysical('Nam', 160, 60);
   assert.equal(q.roman, 'II');
   assert.equal(q.complete, false);
-  assert.equal(BMI.physicalText(q), 'Loại II – Khỏe (chưa đo vòng ngực)');
+  assert.equal(BMI.physicalText(q), 'Loại II (chưa đo vòng ngực)');
   assert.equal(BMI.evaluatePhysical('', 170, 60, 80), null);
   assert.equal(BMI.evaluatePhysical('Nam', NaN, 60, 80), null);
 });
@@ -143,8 +143,8 @@ test('TXT export contains every record', () => {
   assert.match(txt, /Chỉ số BMI {2}: 20,8/);
   assert.match(txt, /Phân loại {3}: Thừa cân/);
   assert.match(txt, /Vòng ngực {3}: 80 cm/);
-  assert.match(txt, /Thể lực {5}: Loại II – Khỏe\r\n/); // Nam 170 cm, 60 kg, 80 cm
-  assert.match(txt, /Thể lực {5}: Loại I – Rất khỏe \(chưa đo vòng ngực\)/);
+  assert.match(txt, /Thể lực {5}: Loại II\r\n/); // Nam 170 cm, 60 kg, 80 cm
+  assert.match(txt, /Thể lực {5}: Loại I \(chưa đo vòng ngực\)/);
   assert.ok(txt.includes('\r\n'), 'uses Windows line endings for Notepad');
 });
 
