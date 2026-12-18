@@ -12,6 +12,7 @@ Công cụ tính **chỉ số BMI** (Body Mass Index) online: tự động tính
 - Tự phân loại theo 2 chuẩn, chuyển qua lại ở góc trên:
   - **WHO** (người trưởng thành): Gầy độ III / II / I, Bình thường, Thừa cân, Béo phì độ I / II / III.
   - **Châu Á – Thái Bình Dương (IDI & WPRO)**: Thiếu cân, Bình thường, Thừa cân, Béo phì độ I / II.
+- **Phân loại thể lực** loại I–V theo chiều cao, cân nặng và vòng ngực, bảng riêng cho nam và nữ. Mỗi chỉ tiêu được xếp loại riêng, loại thể lực lấy theo chỉ tiêu thấp nhất. Chưa nhập vòng ngực thì tạm xếp theo chiều cao và cân nặng.
 - Thanh đo màu, khoảng cân nặng lý tưởng theo chiều cao, số kg cần tăng hoặc giảm, lời khuyên ngắn.
 - Bảng phân loại nằm ở cột riêng bên phải, tự tô sáng mức của bạn.
 - Chế độ tối (dark mode): nút ☾/☀ ở góc trên, mặc định theo cài đặt của máy, nhớ lựa chọn cho lần sau.
@@ -38,6 +39,16 @@ Công thức: `BMI = Cân nặng (kg) / [Chiều cao (m)]²`
 | ≥ 40 | Béo phì độ III | | |
 
 Bảng áp dụng cho người trưởng thành (từ 20 tuổi). BMI chỉ là công cụ sàng lọc, không thay thế chẩn đoán của bác sĩ.
+
+### Thể lực
+
+| Loại | Nam: cao (cm) | Nam: nặng (kg) | Nam: ngực (cm) | Nữ: cao (cm) | Nữ: nặng (kg) | Nữ: ngực (cm) |
+|---|---|---|---|---|---|---|
+| I | ≥ 163 | ≥ 50 | ≥ 82 | ≥ 155 | ≥ 45 | ≥ 76 |
+| II | 158 – 162 | 47 – 49 | 79 – 81 | 151 – 154 | 43 – 44 | 74 – 75 |
+| III | 154 – 157 | 45 – 46 | 76 – 78 | 147 – 150 | 40 – 42 | 72 – 73 |
+| IV | 150 – 153 | 41 – 44 | 74 – 75 | 143 – 146 | 38 – 39 | 70 – 71 |
+| V | < 150 | < 41 | < 74 | < 143 | < 38 | < 70 |
 
 ## Chạy trên máy
 

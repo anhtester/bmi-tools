@@ -10,12 +10,14 @@
   var el = {
     form: $('bmiForm'), name: $('name'), age: $('age'),
     height: $('height'), heightRange: $('heightRange'),
-    weight: $('weight'), weightRange: $('weightRange'),
+    weight: $('weight'), weightRange: $('weightRange'), chest: $('chest'),
     hint: $('inputHint'), save: $('saveBtn'), reset: $('resetBtn'),
     result: $('result'), bmiValue: $('bmiValue'), bmiCat: $('bmiCat'),
     gaugeBar: $('gaugeBar'), gaugeMarker: $('gaugeMarker'), gaugeScale: $('gaugeScale'),
     ideal: $('idealRange'), diff: $('diffKg'), advice: $('advice'), ageWarn: $('ageWarn'),
     clsBody: document.querySelector('#clsTable tbody'), stdName: $('stdName'),
+    phys: $('phys'), physClass: $('physClass'), physParts: $('physParts'), physNote: $('physNote'),
+    physBody: document.querySelector('#physTable tbody'), physGender: $('physGender'),
     histBody: $('histBody'), empty: $('emptyMsg'), count: $('count'),
     exportXlsx: $('exportXlsx'), exportTxt: $('exportTxt'), clear: $('clearBtn'),
     toast: $('toast')
@@ -24,7 +26,7 @@
   var state = {
     gender: 'Nam',
     standard: localStorage.getItem(STD_KEY) === 'asia' ? 'asia' : 'who',
-    current: null, // { height, weight, ev }
+    current: null, // { height, weight, chest, ev, phys }
     records: loadRecords()
   };
 
@@ -93,9 +95,11 @@
   sanitizeNumeric(el.age, false);
   sanitizeNumeric(el.height, true);
   sanitizeNumeric(el.weight, true);
+  sanitizeNumeric(el.chest, true);
   addStepper(el.age, 1, 1, 120);
   addStepper(el.height, 1, 50, 250);
   addStepper(el.weight, 0.5, 2, 300);
+  addStepper(el.chest, 1, 40, 200);
 
   function readHeightCm() {
     var h = readNumber(el.height);
@@ -109,6 +113,7 @@
     var hr = readHeightCm();
     var h = hr.cm;
     var w = readNumber(el.weight);
+    var c = readNumber(el.chest);
     var hint = '';
 
     if (isFinite(h) && h >= el.heightRange.min && h <= el.heightRange.max) el.heightRange.value = h;
@@ -116,22 +121,32 @@
 
     var hasH = el.height.value !== '';
     var hasW = el.weight.value !== '';
+    var hasC = el.chest.value !== '';
     var ok = isFinite(h) && isFinite(w) && h >= 50 && h <= 250 && w >= 2 && w <= 300;
+    var okC = isFinite(c) && c >= 40 && c <= 200;
 
     if (hasH && !(isFinite(h) && h >= 50 && h <= 250)) hint = 'Chiều cao hợp lệ từ 50 đến 250 cm.';
     else if (hasW && !(isFinite(w) && w >= 2 && w <= 300)) hint = 'Cân nặng hợp lệ từ 2 đến 300 kg.';
+    else if (hasC && !okC) hint = 'Vòng ngực hợp lệ từ 40 đến 200 cm.';
     else if (hr.fromMetres && ok) hint = 'Đã hiểu chiều cao là ' + fmt(h) + ' cm.';
 
     el.hint.textContent = hint;
     el.hint.classList.toggle('error', hint !== '' && !(hr.fromMetres && ok));
     el.height.classList.toggle('invalid', hasH && !(isFinite(h) && h >= 50 && h <= 250));
     el.weight.classList.toggle('invalid', hasW && !(isFinite(w) && w >= 2 && w <= 300));
+    el.chest.classList.toggle('invalid', hasC && !okC);
 
-    state.current = ok ? { height: h, weight: w, ev: BMI.evaluate(h, w, state.standard) } : null;
+    var chest = okC ? c : null;
+    state.current = ok ? {
+      height: h, weight: w, chest: chest,
+      ev: BMI.evaluate(h, w, state.standard),
+      phys: BMI.evaluatePhysical(state.gender, h, w, chest)
+    } : null;
     el.save.disabled = !state.current;
     syncAllClear();
     renderResult();
     renderTable();
+    renderPhysical();
   }
 
   // ---------- Quick clear (×) buttons ----------
@@ -175,7 +190,7 @@
     clearables.forEach(function (p) { syncClear(p[0], p[1]); });
   }
 
-  [el.name, el.age, el.height, el.weight].forEach(addClearButton);
+  [el.name, el.age, el.height, el.weight, el.chest].forEach(addClearButton);
 
   // ---------- Click to copy ----------
   // Elements with data-copy copy that text to the clipboard when clicked.
@@ -309,27 +324,102 @@
     });
   }
 
-  var HIST_LABELS = ['STT', 'Thời gian', 'Họ tên', 'Giới tính', 'Tuổi', 'Cao (cm)', 'Nặng (kg)', 'BMI', 'Phân loại', 'Chuẩn'];
+  // Physical class (thể lực): summary in the result card and the table in the right column.
+  function renderPhysical() {
+    var P = BMI.PHYSICAL;
+    var cur = state.current;
+    var p = cur ? cur.phys : null;
+    var values = { height: cur && cur.height, weight: cur && cur.weight, chest: cur && cur.chest };
+
+    el.phys.style.setProperty('--cat', p ? p.color : '#94a3b8');
+    el.physClass.textContent = p ? 'Loại ' + p.roman + ' · ' + p.label : '--';
+    setCopy(el.physClass, p ? 'Loại ' + p.roman : null);
+
+    el.physParts.innerHTML = '';
+    P.metrics.forEach(function (m) {
+      var li = document.createElement('li');
+      var idx = p ? p.parts[m.key] : null;
+      var name = document.createElement('span');
+      name.className = 'pp-name';
+      name.textContent = m.name;
+      var val = document.createElement('span');
+      val.className = 'pp-val';
+      val.textContent = values[m.key] ? fmt(values[m.key]) + ' ' + m.unit : '--';
+      var cls = document.createElement('span');
+      cls.className = 'pp-cls';
+      if (idx !== null && idx !== undefined) {
+        cls.textContent = P.classes[idx].roman;
+        cls.style.setProperty('--c', P.classes[idx].color);
+      } else {
+        cls.textContent = '–';
+        cls.classList.add('none');
+      }
+      if (p && idx === p.index) li.className = 'lowest';
+      li.appendChild(name);
+      li.appendChild(val);
+      li.appendChild(cls);
+      el.physParts.appendChild(li);
+    });
+
+    if (!p) el.physNote.textContent = 'Nhập chiều cao, cân nặng và vòng ngực để xếp loại thể lực.';
+    else if (!p.complete) el.physNote.textContent = 'Chưa nhập vòng ngực: tạm xếp theo chiều cao và cân nặng.';
+    else el.physNote.textContent = 'Xếp theo chỉ tiêu thấp nhất trong 3 chỉ tiêu, bảng dành cho ' + (state.gender === 'Nữ' ? 'nữ' : 'nam') + '.';
+
+    // Reference table for the selected gender
+    var lim = P.limits[state.gender];
+    el.physGender.textContent = 'Bảng dành cho ' + (state.gender === 'Nữ' ? 'nữ' : 'nam');
+    el.physBody.innerHTML = '';
+    P.classes.forEach(function (c, i) {
+      var tr = document.createElement('tr');
+      if (p && i === p.index) tr.className = 'active';
+      var td = document.createElement('td');
+      var dot = document.createElement('i');
+      dot.className = 'dot';
+      dot.style.background = c.color;
+      td.appendChild(dot);
+      td.appendChild(document.createTextNode(c.roman));
+      td.title = c.label;
+      setCopy(td, 'Loại ' + c.roman);
+      tr.appendChild(td);
+      P.metrics.forEach(function (m) {
+        var cell = document.createElement('td');
+        var text = BMI.physicalRange(lim[m.key], i);
+        cell.textContent = text;
+        setCopy(cell, text);
+        if (p && p.parts[m.key] === i) cell.classList.add('hit'); // where this person's value falls
+        tr.appendChild(cell);
+      });
+      el.physBody.appendChild(tr);
+    });
+  }
+
+  var HIST_LABELS = ['STT', 'Thời gian', 'Họ tên', 'Giới tính', 'Tuổi', 'Cao (cm)', 'Nặng (kg)', 'Ngực (cm)',
+    'BMI', 'Phân loại', 'Chuẩn', 'Thể lực'];
 
   function renderHistory() {
     el.histBody.innerHTML = '';
     state.records.forEach(function (r, i) {
       var tr = document.createElement('tr');
+      var bmiText = r.bmi.toFixed(1).replace('.', ',');
       var cells = [i + 1, BMIExport.formatTime(r.time), r.name || '–', r.gender || '–', r.age || '–',
-        fmt(r.height), fmt(r.weight), r.bmi.toFixed(1).replace('.', ','), null, r.standardShort || r.standardName];
+        fmt(r.height), fmt(r.weight), r.chest ? fmt(r.chest) : '–', bmiText,
+        { tag: r.category, color: r.color },
+        r.standardShort || r.standardName,
+        r.physicalRoman ? { tag: 'Loại ' + r.physicalRoman + (r.physicalComplete ? '' : ' (tạm)'), color: r.physicalColor,
+          copy: 'Loại ' + r.physicalRoman } : '–'];
       cells.forEach(function (c, ci) {
         var td = document.createElement('td');
         td.setAttribute('data-label', HIST_LABELS[ci]); // used by the mobile card layout
-        if (ci === 8) {
+        if (c && c.tag) {
           var tag = document.createElement('span');
           tag.className = 'tag';
-          tag.style.setProperty('--c', r.color || '#64748b');
-          tag.textContent = r.category;
-          setCopy(tag, r.category);
+          tag.style.setProperty('--c', c.color || '#64748b');
+          tag.textContent = c.tag;
+          setCopy(tag, c.copy || c.tag);
           td.appendChild(tag);
         } else {
           td.textContent = c;
-          if (ci === 7) setCopy(td, c);
+          if (c === bmiText) { td.className = 'bmi-cell'; setCopy(td, c); }
         }
         tr.appendChild(td);
       });
@@ -359,6 +449,7 @@
     var cur = state.current;
     if (!cur) return null;
     var ev = cur.ev;
+    var p = cur.phys;
     return {
       time: Date.now(),
       name: el.name.value.trim(),
@@ -366,6 +457,7 @@
       age: el.age.value ? parseInt(el.age.value, 10) : '',
       height: cur.height,
       weight: cur.weight,
+      chest: cur.chest || '',
       bmi: ev.bmi,
       category: ev.level.label,
       color: ev.level.color,
@@ -374,7 +466,11 @@
       standardName: ev.standard.name,
       standardShort: ev.standard.shortName,
       rangeMin: ev.range.min,
-      rangeMax: ev.range.max
+      rangeMax: ev.range.max,
+      physical: BMI.physicalText(p),
+      physicalRoman: p ? p.roman : '',
+      physicalColor: p ? p.color : '',
+      physicalComplete: p ? p.complete : false
     };
   }
 
@@ -417,6 +513,7 @@
     b.addEventListener('click', function () {
       state.gender = b.getAttribute('data-gender');
       setRadio(genderBtns, 'data-gender', state.gender);
+      update(); // the physical table differs for men and women
     });
   });
 
@@ -433,6 +530,7 @@
 
   el.height.addEventListener('input', update);
   el.weight.addEventListener('input', update);
+  el.chest.addEventListener('input', update);
   el.age.addEventListener('input', renderResult);
   el.heightRange.addEventListener('input', function () { el.height.value = el.heightRange.value; update(); });
   el.weightRange.addEventListener('input', function () { el.weight.value = el.weightRange.value; update(); });

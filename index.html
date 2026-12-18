@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BMI Tools – Tính chỉ số BMI online</title>
-  <meta name="description" content="Tính chỉ số BMI tự động từ chiều cao và cân nặng, phân loại theo chuẩn WHO và châu Á (IDI & WPRO), xuất kết quả ra Excel hoặc TXT.">
+  <meta name="description" content="Tính chỉ số BMI tự động từ chiều cao và cân nặng, phân loại theo chuẩn WHO và châu Á (IDI & WPRO), xếp loại thể lực I–V, xuất kết quả ra Excel hoặc TXT.">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta name="theme-color" content="#134e4a">
@@ -108,6 +108,14 @@
           <input type="range" id="weightRange" tabindex="-1" min="20" max="200" step="0.5" value="60" aria-label="Thanh trượt cân nặng">
         </div>
 
+        <div class="field">
+          <label class="label" for="chest">Vòng ngực <em>(tùy chọn, để xếp loại thể lực)</em></label>
+          <div class="num-unit">
+            <input type="text" id="chest" inputmode="decimal" maxlength="5" placeholder="80">
+            <span>cm</span>
+          </div>
+        </div>
+
         <p class="hint" id="inputHint" aria-live="polite"></p>
 
         <div class="actions">
@@ -118,7 +126,7 @@
 
       <!-- Result -->
       <section class="card result" id="result" aria-live="polite">
-        <h2>Kết quả BMI</h2>
+        <h2>Kết quả</h2>
         <div class="result-main">
           <div class="bmi-value" id="bmiValue">--</div>
           <div class="bmi-cat" id="bmiCat">Nhập chiều cao và cân nặng</div>
@@ -133,6 +141,15 @@
           <div><dt>Cần điều chỉnh</dt><dd id="diffKg">--</dd></div>
         </dl>
         <p class="advice" id="advice">BMI được tính tự động ngay khi bạn nhập số liệu.</p>
+
+        <div class="phys" id="phys">
+          <div class="phys-head">
+            <span class="phys-title">Phân loại thể lực</span>
+            <span class="phys-class" id="physClass">--</span>
+          </div>
+          <ul class="phys-parts" id="physParts"></ul>
+          <p class="phys-note" id="physNote"></p>
+        </div>
         <p class="warn" id="ageWarn" hidden>Bạn dưới 20 tuổi: bảng phân loại này dành cho người trưởng thành. Với trẻ em và thanh thiếu niên, BMI cần đánh giá theo biểu đồ tăng trưởng theo tuổi và giới.</p>
       </section>
 
@@ -145,6 +162,14 @@
           <tbody></tbody>
         </table>
         <p class="muted small">Công thức: <b>BMI = Cân nặng (kg) / [Chiều cao (m)]²</b>. Áp dụng cho người trưởng thành từ 20 tuổi, cả nam và nữ. Bấm vào giá trị bất kỳ để copy.</p>
+
+        <h2 class="cls-sub" id="physTitle">Bảng phân loại thể lực</h2>
+        <p class="muted std-name" id="physGender"></p>
+        <table class="cls-table phys-table" id="physTable">
+          <thead><tr><th>Loại</th><th>Cao (cm)</th><th>Nặng (kg)</th><th>Ngực (cm)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted small">Mỗi chỉ tiêu được xếp loại riêng; loại thể lực lấy theo chỉ tiêu thấp nhất.</p>
       </aside>
     </section>
 
@@ -163,7 +188,7 @@
           <thead>
             <tr>
               <th>#</th><th>Thời gian</th><th>Họ tên</th><th>Giới tính</th><th>Tuổi</th>
-              <th>Cao (cm)</th><th>Nặng (kg)</th><th>BMI</th><th>Phân loại</th><th>Chuẩn</th><th></th>
+              <th>Cao (cm)</th><th>Nặng (kg)</th><th>Ngực (cm)</th><th>BMI</th><th>Phân loại</th><th>Chuẩn</th><th>Thể lực</th><th></th>
             </tr>
           </thead>
           <tbody id="histBody"></tbody>

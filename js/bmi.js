@@ -106,8 +106,74 @@
     };
   }
 
+  // ---------- Physical classification (thể lực) ----------
+  // Five classes from height, weight and chest circumference, separate tables for men and women.
+  var PHYSICAL = {
+    classes: [
+      { roman: 'I', label: 'Rất khỏe', color: '#16a34a' },
+      { roman: 'II', label: 'Khỏe', color: '#65a30d' },
+      { roman: 'III', label: 'Trung bình', color: '#f59e0b' },
+      { roman: 'IV', label: 'Yếu', color: '#f97316' },
+      { roman: 'V', label: 'Rất yếu', color: '#dc2626' }
+    ],
+    metrics: [
+      { key: 'height', name: 'Chiều cao', unit: 'cm' },
+      { key: 'weight', name: 'Cân nặng', unit: 'kg' },
+      { key: 'chest', name: 'Vòng ngực', unit: 'cm' }
+    ],
+    // Lowest value (inclusive) for classes I, II, III, IV; anything below the last is class V.
+    limits: {
+      'Nam': { height: [163, 158, 154, 150], weight: [50, 47, 45, 41], chest: [82, 79, 76, 74] },
+      'Nữ': { height: [155, 151, 147, 143], weight: [45, 43, 40, 38], chest: [76, 74, 72, 70] }
+    }
+  };
+
+  /** Class index 0..4 (I..V) of one measurement against its four lower bounds. */
+  function physicalIndex(value, bounds) {
+    for (var i = 0; i < bounds.length; i++) {
+      if (value >= bounds[i]) return i;
+    }
+    return bounds.length;
+  }
+
+  /** Range text of class i for one measurement, e.g. "≥ 163", "158 – 162", "< 150". */
+  function physicalRange(bounds, i) {
+    if (i === 0) return '≥ ' + bounds[0];
+    if (i >= bounds.length) return '< ' + bounds[bounds.length - 1];
+    return bounds[i] + ' – ' + (bounds[i - 1] - 1);
+  }
+
+  /**
+   * Physical class from gender ('Nam' | 'Nữ'), height, weight and (optional) chest.
+   * The overall class is the lowest class among the measurements given.
+   * Returns null without gender, height or weight.
+   */
+  function evaluatePhysical(gender, heightCm, weightKg, chestCm) {
+    var lim = PHYSICAL.limits[gender];
+    if (!lim || !(heightCm > 0) || !(weightKg > 0)) return null;
+    var parts = {
+      height: physicalIndex(heightCm, lim.height),
+      weight: physicalIndex(weightKg, lim.weight),
+      chest: chestCm > 0 ? physicalIndex(chestCm, lim.chest) : null
+    };
+    var index = Math.max(parts.height, parts.weight, parts.chest === null ? 0 : parts.chest);
+    return Object.assign({ index: index, parts: parts, complete: parts.chest !== null, gender: gender },
+      PHYSICAL.classes[index]);
+  }
+
+  /** "Loại II – Khỏe", plus a note when the chest measurement is missing. */
+  function physicalText(p) {
+    if (!p) return '';
+    return 'Loại ' + p.roman + ' – ' + p.label + (p.complete ? '' : ' (chưa đo vòng ngực)');
+  }
+
   var api = {
     STANDARDS: STANDARDS,
+    PHYSICAL: PHYSICAL,
+    evaluatePhysical: evaluatePhysical,
+    physicalIndex: physicalIndex,
+    physicalRange: physicalRange,
+    physicalText: physicalText,
     parseNumber: parseNumber,
     calcBMI: calcBMI,
     classify: classify,

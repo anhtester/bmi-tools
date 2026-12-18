@@ -71,13 +71,68 @@ test('healthy range and kg to gain/lose', () => {
   assert.equal(BMI.evaluate(NaN, 65, 'who'), null);
 });
 
+test('physical class of each measurement follows the table (Nam)', () => {
+  const L = BMI.PHYSICAL.limits['Nam'];
+  const cls = (v, key) => BMI.PHYSICAL.classes[BMI.physicalIndex(v, L[key])].roman;
+  const cases = [
+    [163, 'height', 'I'], [200, 'height', 'I'], [162, 'height', 'II'], [158, 'height', 'II'],
+    [157, 'height', 'III'], [154, 'height', 'III'], [153, 'height', 'IV'], [150, 'height', 'IV'], [149.9, 'height', 'V'],
+    [50, 'weight', 'I'], [49.5, 'weight', 'II'], [47, 'weight', 'II'], [46, 'weight', 'III'], [45, 'weight', 'III'],
+    [44, 'weight', 'IV'], [41, 'weight', 'IV'], [40, 'weight', 'V'], [39, 'weight', 'V'],
+    [82, 'chest', 'I'], [81, 'chest', 'II'], [79, 'chest', 'II'], [78, 'chest', 'III'], [76, 'chest', 'III'],
+    [75, 'chest', 'IV'], [74, 'chest', 'IV'], [73, 'chest', 'V'],
+  ];
+  for (const [v, key, expected] of cases) assert.equal(cls(v, key), expected, `Nam ${key} ${v}`);
+});
+
+test('physical class of each measurement follows the table (Nữ)', () => {
+  const L = BMI.PHYSICAL.limits['Nữ'];
+  const cls = (v, key) => BMI.PHYSICAL.classes[BMI.physicalIndex(v, L[key])].roman;
+  const cases = [
+    [155, 'height', 'I'], [154, 'height', 'II'], [151, 'height', 'II'], [150, 'height', 'III'], [147, 'height', 'III'],
+    [146, 'height', 'IV'], [143, 'height', 'IV'], [142, 'height', 'V'],
+    [45, 'weight', 'I'], [44, 'weight', 'II'], [43, 'weight', 'II'], [42, 'weight', 'III'], [40, 'weight', 'III'],
+    [39, 'weight', 'IV'], [38, 'weight', 'IV'], [37, 'weight', 'V'],
+    [76, 'chest', 'I'], [75, 'chest', 'II'], [74, 'chest', 'II'], [73, 'chest', 'III'], [72, 'chest', 'III'],
+    [71, 'chest', 'IV'], [70, 'chest', 'IV'], [69, 'chest', 'V'],
+  ];
+  for (const [v, key, expected] of cases) assert.equal(cls(v, key), expected, `Nữ ${key} ${v}`);
+});
+
+test('range texts match the printed table', () => {
+  const N = BMI.PHYSICAL.limits['Nam'];
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => BMI.physicalRange(N.height, i)),
+    ['≥ 163', '158 – 162', '154 – 157', '150 – 153', '< 150']);
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => BMI.physicalRange(BMI.PHYSICAL.limits['Nữ'].weight, i)),
+    ['≥ 45', '43 – 44', '40 – 42', '38 – 39', '< 38']);
+});
+
+test('overall physical class is the lowest of the measurements', () => {
+  const p = BMI.evaluatePhysical('Nam', 170, 48, 85);
+  assert.equal(p.roman, 'II');
+  assert.deepEqual(p.parts, { height: 0, weight: 1, chest: 0 });
+  assert.equal(p.complete, true);
+  assert.equal(BMI.evaluatePhysical('Nam', 170, 60, 75).roman, 'IV');
+  assert.equal(BMI.evaluatePhysical('Nữ', 156, 46, 77).roman, 'I');
+  assert.equal(BMI.physicalText(BMI.evaluatePhysical('Nữ', 156, 46, 77)), 'Loại I – Rất khỏe');
+  // Without chest: height and weight only, flagged as incomplete
+  const q = BMI.evaluatePhysical('Nam', 160, 60);
+  assert.equal(q.roman, 'II');
+  assert.equal(q.complete, false);
+  assert.equal(BMI.physicalText(q), 'Loại II – Khỏe (chưa đo vòng ngực)');
+  assert.equal(BMI.evaluatePhysical('', 170, 60, 80), null);
+  assert.equal(BMI.evaluatePhysical('Nam', NaN, 60, 80), null);
+});
+
 function sampleRecords() {
-  return [[170, 60, 'Nguyễn Văn A', 'Nam'], [155, 70, 'Trần Thị <B> & "C"', 'Nữ']].map(([h, w, name, gender]) => {
+  return [[170, 60, 80, 'Nguyễn Văn A', 'Nam'], [155, 70, '', 'Trần Thị <B> & "C"', 'Nữ']].map(([h, w, chest, name, gender]) => {
     const e = BMI.evaluate(h, w, 'who');
+    const p = BMI.evaluatePhysical(gender, h, w, chest);
     return {
-      time: Date.UTC(2026, 11, 17, 8, 30), name, gender, age: 30, height: h, weight: w,
+      time: Date.UTC(2026, 11, 17, 8, 30), name, gender, age: 30, height: h, weight: w, chest,
       bmi: e.bmi, category: e.level.label, advice: e.level.advice, standard: 'who',
       standardName: e.standard.name, rangeMin: e.range.min, rangeMax: e.range.max,
+      physical: BMI.physicalText(p),
     };
   });
 }
@@ -87,6 +142,9 @@ test('TXT export contains every record', () => {
   assert.match(txt, /Nguyễn Văn A/);
   assert.match(txt, /Chỉ số BMI {2}: 20,8/);
   assert.match(txt, /Phân loại {3}: Thừa cân/);
+  assert.match(txt, /Vòng ngực {3}: 80 cm/);
+  assert.match(txt, /Thể lực {5}: Loại II – Khỏe\r\n/); // Nam 170 cm, 60 kg, 80 cm
+  assert.match(txt, /Thể lực {5}: Loại I – Rất khỏe \(chưa đo vòng ngực\)/);
   assert.ok(txt.includes('\r\n'), 'uses Windows line endings for Notepad');
 });
 

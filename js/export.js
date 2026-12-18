@@ -5,7 +5,8 @@
   var BMI = root.BMI || (typeof require !== 'undefined' ? require('./bmi.js') : null);
 
   var HEADERS = ['STT', 'Thời gian', 'Họ tên', 'Giới tính', 'Tuổi', 'Chiều cao (cm)',
-    'Cân nặng (kg)', 'BMI', 'Phân loại', 'Chuẩn phân loại', 'Cân nặng lý tưởng (kg)', 'Lời khuyên'];
+    'Cân nặng (kg)', 'Vòng ngực (cm)', 'BMI', 'Phân loại BMI', 'Chuẩn phân loại', 'Thể lực',
+    'Cân nặng lý tưởng (kg)', 'Lời khuyên'];
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -39,9 +40,11 @@
         r.age ? Number(r.age) : '',
         r.height,
         r.weight,
+        r.chest ? Number(r.chest) : '',
         { v: r.bmi, s: 'dec1' },
         r.category,
         r.standardName,
+        r.physical || '',
         idealText(r),
         r.advice || ''
       ]);
@@ -57,10 +60,28 @@
     });
     table.push(['Công thức: BMI = Cân nặng (kg) / [Chiều cao (m)]²']);
     table.push(['Bảng phân loại áp dụng cho người trưởng thành (từ 20 tuổi). BMI chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.']);
+    table.push([]);
+    table.push([]);
+
+    // Physical classification table: one block of columns per gender
+    var P = BMI.PHYSICAL;
+    var head = [{ v: 'Phân loại thể lực', s: 'head' }];
+    ['Nam', 'Nữ'].forEach(function (g) {
+      P.metrics.forEach(function (m) { head.push({ v: g + ': ' + m.name + ' (' + m.unit + ')', s: 'head' }); });
+    });
+    table.push(head);
+    P.classes.forEach(function (c, i) {
+      var row = [{ v: 'Loại ' + c.roman + ' – ' + c.label, s: 'bold' }];
+      ['Nam', 'Nữ'].forEach(function (g) {
+        P.metrics.forEach(function (m) { row.push(BMI.physicalRange(P.limits[g][m.key], i)); });
+      });
+      table.push(row);
+    });
+    table.push(['Loại thể lực lấy theo chỉ tiêu thấp nhất trong 3 chỉ tiêu: chiều cao, cân nặng, vòng ngực.']);
 
     return [
-      { name: 'Kết quả BMI', widths: [6, 18, 22, 10, 7, 15, 14, 8, 16, 34, 22, 70], rows: rows, freezeHeader: true },
-      { name: 'Bảng phân loại', widths: [38, 14, 18], rows: table, freezeHeader: true }
+      { name: 'Kết quả BMI', widths: [6, 18, 22, 10, 7, 15, 14, 15, 8, 16, 34, 34, 22, 70], rows: rows, freezeHeader: true },
+      { name: 'Bảng phân loại', widths: [38, 18, 18, 18, 18, 18, 18], rows: table, freezeHeader: true }
     ];
   }
 
@@ -79,8 +100,10 @@
       }
       out.push('   Chiều cao   : ' + num(r.height) + ' cm');
       out.push('   Cân nặng    : ' + num(r.weight) + ' kg');
+      if (r.chest) out.push('   Vòng ngực   : ' + num(r.chest) + ' cm');
       out.push('   Chỉ số BMI  : ' + num(r.bmi.toFixed(1)));
       out.push('   Phân loại   : ' + r.category + '  (chuẩn ' + r.standardName + ')');
+      if (r.physical) out.push('   Thể lực     : ' + r.physical);
       out.push('   Cân nặng lý tưởng: ' + idealText(r) + ' kg');
       if (r.advice) out.push('   Lời khuyên  : ' + r.advice);
       out.push('-'.repeat(60));

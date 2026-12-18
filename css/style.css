@@ -216,7 +216,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color:
 
 .table-wrap { overflow-x: auto; }
 .hist-table { font-size: .88rem; white-space: nowrap; }
-.hist-table td:nth-child(8) { font-weight: 700; }
+.hist-table td.bmi-cell { font-weight: 700; }
 .tag {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .78rem;
   color: color-mix(in srgb, var(--c), var(--tint-target) var(--tint-ink)); background: color-mix(in srgb, var(--c) 14%, var(--tint-base));
@@ -345,3 +345,42 @@ html, .table-wrap { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) 
 .seg .ic { width: 15px; height: 15px; }
 .icon-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; }
 .icon-btn svg { display: block; }
+
+/* ---------- Physical class (thể lực) ---------- */
+.phys {
+  --cat: #94a3b8; --cat-ink: color-mix(in srgb, var(--cat), var(--tint-target) var(--tint-ink));
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
+}
+.phys-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.phys-title { font-weight: 700; font-size: .95rem; }
+.phys-class {
+  display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .95rem; white-space: nowrap;
+  color: var(--cat-ink); background: color-mix(in srgb, var(--cat) 14%, var(--tint-base));
+  border: 1.5px solid color-mix(in srgb, var(--cat) 35%, var(--tint-base));
+}
+.phys-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.phys-parts li {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name cls" "val cls"; align-items: center; column-gap: 6px;
+  background: var(--soft-bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px;
+}
+.phys-parts li.lowest { border-color: color-mix(in srgb, var(--cat) 55%, var(--line)); }
+.pp-name { grid-area: name; font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-val { grid-area: val; font-weight: 700; font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pp-cls {
+  grid-area: cls; min-width: 30px; text-align: center; padding: 2px 6px; border-radius: 7px; font-weight: 800; font-size: .8rem;
+  color: color-mix(in srgb, var(--c), var(--tint-target) var(--tint-ink)); background: color-mix(in srgb, var(--c) 16%, var(--tint-base));
+}
+.pp-cls.none { --c: var(--muted); color: var(--muted); background: transparent; }
+.phys-note { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+
+.cls-sub { margin-top: 20px !important; padding-top: 16px; border-top: 1px solid var(--line); }
+.phys-table th, .phys-table td { padding: 7px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.phys-table td.hit { font-weight: 700; color: var(--brand-ink); background: color-mix(in srgb, var(--brand) 16%, transparent); }
+.phys-table tr.active td.hit { background: color-mix(in srgb, var(--brand) 24%, transparent); }
+
+@media (max-width: 480px) {
+  /* one compact row per measurement: name, value, class */
+  .phys-parts { grid-template-columns: 1fr; gap: 6px; }
+  .phys-parts li { grid-template-columns: 1fr auto auto; grid-template-areas: "name val cls"; column-gap: 12px; padding: 6px 10px; }
+  .pp-name { font-size: .85rem; }
+}
