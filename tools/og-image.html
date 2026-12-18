@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Source of assets/og-image.png (link preview on Zalo, Facebook, Slack...).
+  Source of assets/og-image.jpg (link preview on Zalo, Facebook, Slack...).
   Regenerate: run tools/make-images.sh
 -->
 <html lang="vi">
@@ -37,11 +37,16 @@
   .bar i { display: block; height: 100%; }
   .marker { position: relative; height: 0; }
   .marker::before { content: ""; position: absolute; left: 37%; top: -36px; border: 9px solid transparent; border-top-color: #0f1f1d; transform: translateX(-50%); }
-  .row { display: flex; gap: 12px; margin-top: 22px; }
-  .row div { flex: 1; background: #f7faf9; border: 1px solid #e2eae8; border-radius: 14px; padding: 12px 14px; }
-  .row small { display: block; font-size: 15px; color: #5b6b68; }
-  .row strong { font-size: 20px; white-space: nowrap; }
-  .row div:first-child { flex: 1.5; }
+  .phys { margin-top: 26px; padding-top: 20px; border-top: 2px dashed #e2eae8; }
+  .phys-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .phys-head span { font-size: 21px; font-weight: 700; }
+  .phys-head b { font-size: 22px; font-weight: 800; color: #15803d; background: #ecfdf3; border: 2px solid #bbf7d0; border-radius: 999px; padding: 4px 18px; }
+  .parts { display: flex; gap: 10px; }
+  .parts div { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #f7faf9; border: 1px solid #e2eae8; border-radius: 14px; padding: 10px 12px; }
+  .parts small { display: block; font-size: 14px; color: #5b6b68; }
+  .parts strong { font-size: 19px; white-space: nowrap; }
+  .parts em { font-style: normal; font-weight: 800; font-size: 16px; color: #15803d; background: #dcfce7; border-radius: 8px; padding: 2px 9px; }
 </style>
 </head>
 <body>
@@ -50,16 +55,16 @@
       <img src="../assets/logo.svg" alt="">
       <h1>BMI Tools</h1>
     </div>
-    <p class="sub">Tính chỉ số BMI online,<br>tự động phân loại ngay khi nhập</p>
+    <p class="sub">Tính chỉ số BMI và thể lực online,<br>tự động phân loại ngay khi nhập</p>
     <div class="chips">
-      <span class="chip">Chuẩn WHO &amp; Châu Á</span>
-      <span class="chip">Xuất Excel / TXT</span>
+      <span class="chip">BMI chuẩn WHO &amp; Châu Á</span>
+      <span class="chip">Thể lực loại I – V</span>
     </div>
     <div class="url">anhtester.github.io/bmi-tools</div>
   </div>
 
   <div class="card">
-    <div class="t">Kết quả BMI</div>
+    <div class="t">Kết quả</div>
     <div class="res"><b>22,9</b><span>Bình thường</span></div>
     <div class="bar">
       <!-- WHO bands on a 10–45 scale; marker at BMI 22.9 = 37% -->
@@ -69,9 +74,14 @@
       <i style="width:14.3%;background:#ef4444"></i><i style="width:14.2%;background:#b91c1c"></i>
     </div>
     <div class="marker"></div>
-    <div class="row">
-      <div><small>Cân nặng lý tưởng</small><strong>56,7 – 76,3 kg</strong></div>
-      <div><small>Chiều cao</small><strong>175 cm</strong></div>
+    <!-- Nam, 175 cm, 70 kg, chest 88 cm: every measurement is class I -->
+    <div class="phys">
+      <div class="phys-head"><span>Phân loại thể lực</span><b>Loại I</b></div>
+      <div class="parts">
+        <div><span><small>Cao</small><strong>175 cm</strong></span><em>I</em></div>
+        <div><span><small>Nặng</small><strong>70 kg</strong></span><em>I</em></div>
+        <div><span><small>Ngực</small><strong>88 cm</strong></span><em>I</em></div>
+      </div>
     </div>
   </div>
 </body>
