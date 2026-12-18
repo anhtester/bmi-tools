@@ -2,7 +2,7 @@
 
 # BMI Tools
 
-Công cụ tính **chỉ số BMI** (Body Mass Index) online: tự động tính từ chiều cao và cân nặng, tự phân loại và xuất kết quả ra Excel hoặc TXT.
+Công cụ tính **chỉ số BMI** (Body Mass Index) online: tự động tính từ chiều cao và cân nặng, tự phân loại BMI và thể lực, xuất kết quả ra Excel hoặc TXT.
 
 **Dùng ngay:** https://anhtester.github.io/bmi-tools/
 
@@ -14,13 +14,13 @@ Công cụ tính **chỉ số BMI** (Body Mass Index) online: tự động tính
   - **Châu Á – Thái Bình Dương (IDI & WPRO)**: Thiếu cân, Bình thường, Thừa cân, Béo phì độ I / II.
 - **Phân loại thể lực** loại I–V theo chiều cao, cân nặng và vòng ngực, bảng riêng cho nam và nữ. Mỗi chỉ tiêu được xếp loại riêng, loại thể lực lấy theo chỉ tiêu thấp nhất. Chưa nhập vòng ngực thì tạm xếp theo chiều cao và cân nặng.
 - Thanh đo màu, khoảng cân nặng lý tưởng theo chiều cao, số kg cần tăng hoặc giảm, lời khuyên ngắn.
-- Bảng phân loại nằm ở cột riêng bên phải, tự tô sáng mức của bạn.
+- Cột riêng bên phải có bảng phân loại thể lực (ở trên) và bảng phân loại BMI. Bảng thể lực chỉ tô ô ứng với từng số đo và ô loại thể lực của bạn; bảng BMI tô sáng mức của bạn.
 - Chế độ tối (dark mode): nút ☾/☀ ở góc trên, mặc định theo cài đặt của máy, nhớ lựa chọn cho lần sau.
 - Bấm vào chỉ số BMI hoặc nhãn phân loại để copy ngay.
 - Nút × trong ô nhập để xóa nhanh; Tab nhảy thẳng giữa các ô.
-- Lưu nhiều kết quả vào danh sách (lưu trong trình duyệt, không gửi đi đâu).
-- **Xuất Excel (.xlsx)**: sheet *Kết quả BMI* và sheet *Bảng phân loại*.
-- **Xuất TXT**: báo cáo dạng văn bản, UTF-8.
+- Lưu nhiều kết quả vào danh sách, có cột **Ngực (cm)** và **Thể lực** (lưu trong trình duyệt, không gửi đi đâu).
+- **Xuất Excel (.xlsx)**: sheet *Kết quả BMI* có cột *Vòng ngực (cm)* và *Thể lực*; sheet *Bảng phân loại* có cả bảng BMI và bảng thể lực cho nam, nữ.
+- **Xuất TXT**: báo cáo dạng văn bản, UTF-8, có dòng vòng ngực và thể lực.
 - Nếu danh sách trống, nút xuất sẽ xuất kết quả đang hiển thị.
 
 ## Bảng phân loại
