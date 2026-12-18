@@ -375,8 +375,11 @@ html, .table-wrap { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) 
 
 .cls-sub { margin-top: 20px !important; padding-top: 16px; border-top: 1px solid var(--line); }
 .phys-table th, .phys-table td { padding: 7px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.phys-table td.hit { font-weight: 700; color: var(--brand-ink); background: color-mix(in srgb, var(--brand) 16%, transparent); }
-.phys-table tr.active td.hit { background: color-mix(in srgb, var(--brand) 24%, transparent); }
+/* Only the cells where the measurements fall are tinted; the overall class is marked in the "Loại" column. */
+.phys-table tr.active td { background: none; font-weight: 400; }
+.phys-table tr.active td:first-child { background: var(--brand-soft); font-weight: 700; }
+.phys-table td.hit,
+.phys-table tr.active td.hit { font-weight: 700; color: var(--brand-ink); background: color-mix(in srgb, var(--brand) 16%, transparent); }
 
 @media (max-width: 480px) {
   /* one compact row per measurement: name, value, class */
