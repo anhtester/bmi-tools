@@ -8,7 +8,7 @@ Công cụ tính **chỉ số BMI** (Body Mass Index) online: tự động tính
 
 ## Tính năng
 
-- Tính BMI tự động ngay khi nhập chiều cao (cm, hoặc gõ mét như `1,7`) và cân nặng (kg). Gõ số thập phân bằng dấu phẩy hay dấu chấm đều được (`65,5` hoặc `65.5`). Nhập bằng ô số hoặc thanh trượt; phím ↑/↓ tăng giảm (giữ Shift để bước ×10).
+- Tính BMI tự động ngay khi nhập chiều cao (cm, hoặc gõ mét như `1,7`) và cân nặng (kg). Gõ số thập phân bằng dấu phẩy hay dấu chấm đều được (`65,5` hoặc `65.5`). Nhập bằng ô số hoặc thanh trượt; phím ↑/↓ tăng giảm (giữ Shift để bước ×10). Chỉ số BMI hiển thị 2 số sau dấu phẩy (`24,45`).
 - Tự phân loại theo 2 chuẩn, chuyển qua lại ở góc trên:
   - **WHO** (người trưởng thành): Gầy độ III / II / I, Bình thường, Thừa cân, Béo phì độ I / II / III.
   - **Châu Á – Thái Bình Dương (IDI & WPRO)**: Thiếu cân, Bình thường, Thừa cân, Béo phì độ I / II.
@@ -30,12 +30,12 @@ Công thức: `BMI = Cân nặng (kg) / [Chiều cao (m)]²`
 | WHO | Phân loại | IDI & WPRO | Phân loại |
 |---|---|---|---|
 | < 16 | Gầy độ III | < 18.5 | Thiếu cân |
-| 16 – 16.9 | Gầy độ II | 18.5 – 22.9 | Bình thường |
-| 17 – 18.4 | Gầy độ I | 23 – 24.9 | Thừa cân |
-| 18.5 – 24.9 | Bình thường | 25 – 29.9 | Béo phì độ I |
-| 25 – 29.9 | Thừa cân | ≥ 30 | Béo phì độ II |
-| 30 – 34.9 | Béo phì độ I | | |
-| 35 – 39.9 | Béo phì độ II | | |
+| 16 – 16.99 | Gầy độ II | 18.5 – 22.99 | Bình thường |
+| 17 – 18.49 | Gầy độ I | 23 – 24.99 | Thừa cân |
+| 18.5 – 24.99 | Bình thường | 25 – 29.99 | Béo phì độ I |
+| 25 – 29.99 | Thừa cân | ≥ 30 | Béo phì độ II |
+| 30 – 34.99 | Béo phì độ I | | |
+| 35 – 39.99 | Béo phì độ II | | |
 | ≥ 40 | Béo phì độ III | | |
 
 Bảng áp dụng cho người trưởng thành (từ 20 tuổi). BMI chỉ là công cụ sàng lọc, không thay thế chẩn đoán của bác sĩ.

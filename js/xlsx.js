@@ -6,16 +6,16 @@
  *   var bytes = XLSX.build([
  *     { name: 'Sheet 1', widths: [10, 20], rows: [
  *         [{ v: 'Header', s: 'head' }, { v: 'B', s: 'head' }],
- *         ['text', { v: 12.3, s: 'dec1' }]
+ *         ['text', { v: 12.34, s: 'dec2' }]
  *     ] }
  *   ]);
- * Cells: string / number / null, or { v, s } where s is 'head' | 'dec1' | 'bold'.
+ * Cells: string / number / null, or { v, s } where s is 'head' | 'dec2' | 'bold'.
  */
 (function (root) {
   'use strict';
 
   var enc = new TextEncoder();
-  var STYLE_ID = { head: 1, dec1: 2, bold: 3 };
+  var STYLE_ID = { head: 1, dec2: 2, bold: 3 };
 
   // ---------- ZIP (store, no compression) ----------
   var CRC_TABLE = (function () {
@@ -156,7 +156,7 @@
 
   var STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-    '<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>' +
+    '<numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts>' +
     '<fonts count="3">' +
     '<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>' +
     '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>' +

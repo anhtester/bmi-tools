@@ -41,7 +41,7 @@
         r.height,
         r.weight,
         r.chest ? Number(r.chest) : '',
-        { v: r.bmi, s: 'dec1' },
+        { v: r.bmi, s: 'dec2' },
         r.category,
         r.standardName,
         r.physical || '',
@@ -101,7 +101,7 @@
       out.push('   Chiều cao   : ' + num(r.height) + ' cm');
       out.push('   Cân nặng    : ' + num(r.weight) + ' kg');
       if (r.chest) out.push('   Vòng ngực   : ' + num(r.chest) + ' cm');
-      out.push('   Chỉ số BMI  : ' + num(r.bmi.toFixed(1)));
+      out.push('   Chỉ số BMI  : ' + BMI.formatBMI(r.bmi));
       out.push('   Phân loại   : ' + r.category + '  (chuẩn ' + r.standardName + ')');
       if (r.physical) out.push('   Thể lực     : ' + r.physical);
       out.push('   Cân nặng lý tưởng: ' + idealText(r) + ' kg');

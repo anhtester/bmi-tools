@@ -28,28 +28,35 @@ test('parseNumber rejects garbage', () => {
   }
 });
 
-test('calcBMI rounds to 1 decimal', () => {
-  assert.equal(BMI.calcBMI(170, 65), 22.5);
-  assert.equal(BMI.calcBMI(175, 70), 22.9);
-  assert.equal(BMI.calcBMI(160, 59), 23);
+test('calcBMI rounds to 2 decimals', () => {
+  assert.equal(BMI.calcBMI(170, 65), 22.49);
+  assert.equal(BMI.calcBMI(175, 70), 22.86);
+  assert.equal(BMI.calcBMI(160, 59), 23.05);
+  assert.equal(BMI.calcBMI(160, 64), 25);
   assert.ok(Number.isNaN(BMI.calcBMI(0, 60)));
   assert.ok(Number.isNaN(BMI.calcBMI(170, 0)));
 });
 
+test('formatBMI always shows 2 decimals with a comma', () => {
+  assert.equal(BMI.formatBMI(24.45), '24,45');
+  assert.equal(BMI.formatBMI(22.5), '22,50');
+  assert.equal(BMI.formatBMI(25), '25,00');
+});
+
 test('WHO thresholds (lower bound inclusive)', () => {
   const cases = [
-    [15.9, 'Gầy độ III'], [16, 'Gầy độ II'], [16.9, 'Gầy độ II'], [17, 'Gầy độ I'],
-    [18.4, 'Gầy độ I'], [18.5, 'Bình thường'], [24.9, 'Bình thường'], [25, 'Thừa cân'],
-    [29.9, 'Thừa cân'], [30, 'Béo phì độ I'], [34.9, 'Béo phì độ I'], [35, 'Béo phì độ II'],
-    [39.9, 'Béo phì độ II'], [40, 'Béo phì độ III'], [60, 'Béo phì độ III'],
+    [15.99, 'Gầy độ III'], [16, 'Gầy độ II'], [16.99, 'Gầy độ II'], [17, 'Gầy độ I'],
+    [18.49, 'Gầy độ I'], [18.5, 'Bình thường'], [24.99, 'Bình thường'], [25, 'Thừa cân'],
+    [29.99, 'Thừa cân'], [30, 'Béo phì độ I'], [34.99, 'Béo phì độ I'], [35, 'Béo phì độ II'],
+    [39.99, 'Béo phì độ II'], [40, 'Béo phì độ III'], [60, 'Béo phì độ III'],
   ];
   for (const [bmi, expected] of cases) assert.equal(label(bmi, 'who'), expected, `BMI ${bmi}`);
 });
 
 test('Asia-Pacific (IDI & WPRO) thresholds', () => {
   const cases = [
-    [18.4, 'Thiếu cân'], [18.5, 'Bình thường'], [22.9, 'Bình thường'], [23, 'Thừa cân'],
-    [24.9, 'Thừa cân'], [25, 'Béo phì độ I'], [29.9, 'Béo phì độ I'], [30, 'Béo phì độ II'],
+    [18.49, 'Thiếu cân'], [18.5, 'Bình thường'], [22.99, 'Bình thường'], [23, 'Thừa cân'],
+    [24.99, 'Thừa cân'], [25, 'Béo phì độ I'], [29.99, 'Béo phì độ I'], [30, 'Béo phì độ II'],
   ];
   for (const [bmi, expected] of cases) assert.equal(label(bmi, 'asia'), expected, `BMI ${bmi}`);
 });
@@ -63,12 +70,27 @@ test('every standard covers the whole BMI range with ordered bands', () => {
 });
 
 test('healthy range and kg to gain/lose', () => {
-  assert.deepEqual(BMI.healthyRange(170, 'who'), { min: 53.5, max: 72 });
-  assert.deepEqual(BMI.healthyRange(170, 'asia'), { min: 53.5, max: 66.2 });
-  assert.equal(BMI.evaluate(170, 80, 'asia').diffKg, -13.8);
+  assert.deepEqual(BMI.healthyRange(170, 'who'), { min: 53.5, max: 72.2 });
+  assert.deepEqual(BMI.healthyRange(170, 'asia'), { min: 53.5, max: 66.4 });
+  assert.equal(BMI.evaluate(170, 80, 'asia').diffKg, -13.6);
   assert.equal(BMI.evaluate(170, 50, 'who').diffKg, 3.5);
   assert.equal(BMI.evaluate(170, 65, 'who').diffKg, 0);
   assert.equal(BMI.evaluate(NaN, 65, 'who'), null);
+});
+
+test('healthy range, kg to gain/lose and BMI class always agree', () => {
+  for (const std of ['who', 'asia']) {
+    for (let h = 50; h <= 250; h++) {
+      const { min, max } = BMI.healthyRange(h, std);
+      const at = (w) => BMI.evaluate(h, Math.round(w * 10) / 10, std);
+      for (const w of [min, max]) assert.equal(at(w).level.label, 'Bình thường', `${std} ${h} cm ${w} kg`);
+      for (const w of [min - 0.1, max + 0.1]) assert.notEqual(at(w).level.label, 'Bình thường', `${std} ${h} cm ${w} kg`);
+      assert.equal(at(min).diffKg, 0);
+      assert.equal(at(max).diffKg, 0);
+      assert.equal(at(min - 0.1).diffKg, 0.1);
+      assert.equal(at(max + 0.1).diffKg, -0.1);
+    }
+  }
 });
 
 test('physical class of each measurement follows the table (Nam)', () => {
@@ -140,7 +162,7 @@ function sampleRecords() {
 test('TXT export contains every record', () => {
   const txt = EX.buildTxt(sampleRecords());
   assert.match(txt, /Nguyễn Văn A/);
-  assert.match(txt, /Chỉ số BMI {2}: 20,8/);
+  assert.match(txt, /Chỉ số BMI {2}: 20,76\r\n/);
   assert.match(txt, /Phân loại {3}: Thừa cân/);
   assert.match(txt, /Vòng ngực {3}: 80 cm/);
   assert.match(txt, /Thể lực {5}: Loại II\r\n/); // Nam 170 cm, 60 kg, 80 cm

@@ -33,8 +33,26 @@
   function loadRecords() {
     try {
       var r = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
-      return Array.isArray(r) ? r : [];
+      return Array.isArray(r) ? r.map(refreshRecord) : [];
     } catch (e) { return []; }
+  }
+
+  // Records saved by older versions hold a BMI with 1 decimal: work it out again from
+  // the stored height and weight, together with everything that depends on it.
+  function refreshRecord(r) {
+    var ev = r && BMI.evaluate(r.height, r.weight, r.standard);
+    return ev ? Object.assign({}, r, bmiFields(ev)) : r;
+  }
+
+  function bmiFields(ev) {
+    return {
+      bmi: ev.bmi,
+      category: ev.level.label,
+      color: ev.level.color,
+      advice: ev.level.advice,
+      rangeMin: ev.range.min,
+      rangeMax: ev.range.max
+    };
   }
 
   function saveRecords() {
@@ -260,7 +278,7 @@
 
     var ev = cur.ev;
     el.result.style.setProperty('--cat', ev.level.color);
-    el.bmiValue.textContent = ev.bmi.toFixed(1).replace('.', ',');
+    el.bmiValue.textContent = BMI.formatBMI(ev.bmi);
     el.bmiCat.textContent = ev.level.label;
     setCopy(el.bmiValue, el.bmiValue.textContent);
     setCopy(el.bmiCat, ev.level.label);
@@ -272,7 +290,7 @@
 
     var pos = (Math.min(Math.max(ev.bmi, GAUGE_MIN), GAUGE_MAX) - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100;
     el.gaugeMarker.style.left = pos + '%';
-    el.gaugeMarker.textContent = ev.bmi.toFixed(1).replace('.', ',');
+    el.gaugeMarker.textContent = BMI.formatBMI(ev.bmi);
     el.gaugeMarker.hidden = false;
   }
 
@@ -399,7 +417,7 @@
     el.histBody.innerHTML = '';
     state.records.forEach(function (r, i) {
       var tr = document.createElement('tr');
-      var bmiText = r.bmi.toFixed(1).replace('.', ',');
+      var bmiText = BMI.formatBMI(r.bmi);
       var cells = [i + 1, BMIExport.formatTime(r.time), r.name || '–', r.gender || '–', r.age || '–',
         fmt(r.height), fmt(r.weight), r.chest ? fmt(r.chest) : '–', bmiText,
         { tag: r.category, color: r.color },
@@ -449,7 +467,7 @@
     if (!cur) return null;
     var ev = cur.ev;
     var p = cur.phys;
-    return {
+    return Object.assign({
       time: Date.now(),
       name: el.name.value.trim(),
       gender: state.gender,
@@ -457,20 +475,14 @@
       height: cur.height,
       weight: cur.weight,
       chest: cur.chest || '',
-      bmi: ev.bmi,
-      category: ev.level.label,
-      color: ev.level.color,
-      advice: ev.level.advice,
       standard: ev.standard.id,
       standardName: ev.standard.name,
       standardShort: ev.standard.shortName,
-      rangeMin: ev.range.min,
-      rangeMax: ev.range.max,
       physical: BMI.physicalText(p),
       physicalRoman: p ? p.roman : '',
       physicalColor: p ? p.color : '',
       physicalComplete: p ? p.complete : false
-    };
+    }, bmiFields(ev));
   }
 
   function recordsForExport() {
@@ -541,7 +553,7 @@
     state.records.push(r);
     saveRecords();
     renderHistory();
-    toast('Đã lưu: BMI ' + fmt(r.bmi.toFixed(1)) + ' – ' + r.category);
+    toast('Đã lưu: BMI ' + BMI.formatBMI(r.bmi) + ' – ' + r.category);
   });
 
   el.reset.addEventListener('click', function () {
